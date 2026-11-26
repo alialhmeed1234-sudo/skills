@@ -21,7 +21,7 @@ except Exception:
     genai = None
 
 
-APP_VERSION = "v7.2-brevo-hardened"
+APP_VERSION = "v7.3-n8n-webhook"
 STARTED_AT = datetime.now(timezone.utc)
 
 # ================= متغيرات البيئة =================
@@ -29,6 +29,8 @@ MY_PHONE = re.sub(r"\D+", "", os.getenv("MY_PHONE", ""))
 GREEN_ID = os.getenv("GREEN_ID", "").strip()
 GREEN_TOKEN = os.getenv("GREEN_TOKEN", "").strip()
 GREEN_API_URL = os.getenv("GREEN_API_URL", "https://api.green-api.com").rstrip("/")
+
+N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "").strip()
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-5").strip()
@@ -76,6 +78,7 @@ STATE = {
     "emails_sent": 0,
     "github_issues": 0,
     "client_replies": 0,
+    "n8n_forwarded": 0,
     "last_engine": "none",
     "activity": [],  # آخر 50 عملية
 }
@@ -312,6 +315,31 @@ def send_whatsapp_message(chat_id: str, message: str):
         return False
 
 
+# ================= تمرير الرسائل إلى n8n Webhook =================
+def forward_to_n8n_webhook(chat_id: str, sender_phone: str, text: str, role: str, message_id: str = ""):
+    if not N8N_WEBHOOK_URL:
+        return False
+    payload = {
+        "channel": "whatsapp",
+        "role": role,
+        "chat_id": chat_id,
+        "sender_phone": normalize_phone(sender_phone or chat_id),
+        "message": text,
+        "message_id": message_id,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    try:
+        r = httpx.post(N8N_WEBHOOK_URL, json=payload, timeout=15)
+        if r.status_code in (200, 201, 202):
+            STATE["n8n_forwarded"] += 1
+            return True
+        print(f"n8n webhook status {r.status_code}: {r.text[:180]}")
+        return False
+    except Exception as e:
+        print(f"n8n webhook error ({type(e).__name__}): {e}")
+        return False
+
+
 # ================= معالجة الرسائل =================
 def handle_owner_message(chat_id: str, text: str) -> str:
     clean = (text or "").strip()
@@ -400,6 +428,7 @@ async def health():
         "version": APP_VERSION,
         "uptime_seconds": uptime_sec,
         "last_engine": STATE["last_engine"],
+        "n8n_webhook_configured": bool(N8N_WEBHOOK_URL),
         "brevo_configured": bool(BREVO_API_KEY),
         "claude_configured": bool(claude_client),
         "gemini_configured": bool(gemini_client),
@@ -454,10 +483,12 @@ async def webhook(request: Request):
     if is_owner_chat(sender_phone, chat_id):
         if webhook_type == "outgoingMessageReceived" and not clean_is_direct_owner_command(text):
             return JSONResponse({"status": "ignored", "reason": "outgoing_non_command"}, status_code=200)
+        forward_to_n8n_webhook(chat_id, sender_phone, text, role="owner", message_id=id_msg)
         reply_text = handle_owner_message(chat_id, text)
     else:
         if webhook_type == "outgoingMessageReceived":
             return JSONResponse({"status": "ignored", "reason": "outgoing_client"}, status_code=200)
+        forward_to_n8n_webhook(chat_id, sender_phone, text, role="client", message_id=id_msg)
         reply_text = handle_client_message(chat_id, text)
 
     if reply_text:
@@ -517,6 +548,7 @@ async def dashboard(key: str = Query(default="")):
       <span>إيميلات: {STATE['emails_sent']}</span>
       <span>مهام GitHub: {STATE['github_issues']}</span>
       <span>ردود العملاء: {STATE['client_replies']}</span>
+      <span>مرسل لـ n8n: {STATE['n8n_forwarded']}</span>
       <span>المحرك: {STATE['last_engine']}</span>
     </div>
   </div>

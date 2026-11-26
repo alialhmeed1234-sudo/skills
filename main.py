@@ -21,7 +21,7 @@ except Exception:
     genai = None
 
 
-APP_VERSION = "v7.3-n8n-webhook"
+APP_VERSION = "v7.5-n8n-response"
 STARTED_AT = datetime.now(timezone.utc)
 
 # ================= متغيرات البيئة =================
@@ -31,6 +31,11 @@ GREEN_TOKEN = os.getenv("GREEN_TOKEN", "").strip()
 GREEN_API_URL = os.getenv("GREEN_API_URL", "https://api.green-api.com").rstrip("/")
 
 N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "").strip()
+N8N_HANDLES_CLIENT_REPLY = os.getenv("N8N_HANDLES_CLIENT_REPLY", "false").strip().lower() == "true"
+
+PLATFORM_NAME = os.getenv("PLATFORM_NAME", "منصة وجهة / نبراس").strip()
+PAYMENT_STORE_URL = os.getenv("PAYMENT_STORE_URL", "https://raed.sa").strip()
+PAYMENT_WEBHOOK_SECRET = os.getenv("PAYMENT_WEBHOOK_SECRET", "").strip()
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-5").strip()
@@ -48,7 +53,7 @@ SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USER = os.getenv("SMTP_USER", "").strip()
 SMTP_PASS = os.getenv("SMTP_PASS", "").strip()
-SENDER_NAME = os.getenv("SENDER_NAME", "المكتب التنفيذي").strip()
+SENDER_NAME = os.getenv("SENDER_NAME", "منصة وجهة - نبراس").strip()
 OWNER_EMAIL = os.getenv("OWNER_EMAIL", "").strip()
 
 DASHBOARD_KEY = os.getenv("DASHBOARD_KEY", "").strip()
@@ -79,12 +84,13 @@ STATE = {
     "github_issues": 0,
     "client_replies": 0,
     "n8n_forwarded": 0,
+    "receipts_sent": 0,
     "last_engine": "none",
-    "activity": [],  # آخر 50 عملية
+    "activity": [],
 }
 
-PENDING_CONFIRMATIONS = {}  # key -> {"expires": float, "action": dict}
-SEEN_WEBHOOK_IDS = {}       # id -> timestamp
+PENDING_CONFIRMATIONS = {}
+SEEN_WEBHOOK_IDS = {}
 
 
 def log_activity(persona: str, source: str, summary: str, status: str = "تم"):
@@ -116,6 +122,18 @@ def normalize_phone(raw: str) -> str:
     return re.sub(r"\D+", "", base)
 
 
+def to_whatsapp_chat_id(phone_or_chat: str) -> str:
+    val = (phone_or_chat or "").strip()
+    if not val:
+        return ""
+    if "@" in val:
+        return val
+    digits = normalize_phone(val)
+    if digits.startswith("05") and len(digits) == 10:
+        digits = "966" + digits[1:]
+    return f"{digits}@c.us" if digits else ""
+
+
 def is_owner_chat(sender_phone: str, chat_id: str) -> bool:
     if not MY_PHONE:
         return True
@@ -127,11 +145,12 @@ def is_owner_chat(sender_phone: str, chat_id: str) -> bool:
 # ================= الذكاء الاصطناعي =================
 PERSONAS = {
     "نوفا": (
-        "أنتِ (نوفا)، مديرة الأعمال والتواصل والبريد الإلكتروني في مكتب تنفيذي احترافي. "
-        "تتحدثين بالعربية بوضوح وإيجاز وعمليّة، وتساعدين في الصياغة، الخطط، الحملات، وإدارة البريد الإلكتروني."
+        f"أنتِ (نوفا)، المديرة التنفيذية لخدمة العملاء والمبيعات في {PLATFORM_NAME}. "
+        "تتحدثين باللغة العربية بوضوح ولطف واحترافية. تشرحين باقات المنصة (الألعاب التعليمية التفاعلية Play Forge، "
+        "باقات المحتوى والتسويق، وحلول الأتمتة والربط الذكي)، وتوضحين خيارات الدفع عبر متجر رائد والتقسيط عبر تمارا."
     ),
     "عبدالعزيز": (
-        "أنت (عبدالعزيز)، مطوّر برمجيات ومهندس أتمتة ومهام GitHub في مكتب تنفيذي احترافي. "
+        f"أنت (عبدالعزيز)، مطوّر برمجيات ومهندس أتمتة ومهام GitHub في {PLATFORM_NAME}. "
         "تتحدث بالعربية بوضوح ودقة تقنية، وتساعد في المهام البرمجية، التنظيم التقني، وفتح مهام GitHub."
     ),
 }
@@ -202,7 +221,7 @@ def execute_send_email(to_addr: str, subject: str, body: str):
     if not EMAIL_RE.match(to_addr):
         return False, "عنوان المستلم غير صالح."
 
-    clean_subject = re.sub(r"[\r\n]+", " ", subject or "")[:200] or "رسالة من المكتب التنفيذي"
+    clean_subject = re.sub(r"[\r\n]+", " ", subject or "")[:200] or f"رسالة من {PLATFORM_NAME}"
     clean_body = (body or "")[:8000]
     from_email = (BREVO_SENDER_EMAIL or SMTP_USER or OWNER_EMAIL or "").strip()
 
@@ -283,13 +302,13 @@ def parse_email_command(text: str):
     to_addr = email_match.group(0).strip()
 
     subj_match = re.search(r'(?:بعنوان|موضوع(?:ه|ها)?)\s*[:："]?\s*([^"\n]+)', text)
-    subject = subj_match.group(1).strip() if subj_match else "رسالة من نوفا"
+    subject = subj_match.group(1).strip() if subj_match else f"رسالة من {PLATFORM_NAME}"
     subject = re.split(r"\s+(?:ونص(?:ه|ها)?|المحتوى|الرسالة)\s*[:：\"]?", subject)[0].strip(' "\'')
 
     body_match = re.search(r'(?:ونص(?:ه|ها)?|المحتوى|الرسالة)\s*[:："]?\s*(.+)$', text, re.DOTALL)
     body = body_match.group(1).strip(' "\'') if body_match else f"رسالة مرسلة عبر نوفا إلى {to_addr}."
 
-    return {"to": to_addr, "subject": subject or "رسالة من نوفا", "body": body or "رسالة من نوفا."}
+    return {"to": to_addr, "subject": subject or f"رسالة من {PLATFORM_NAME}", "body": body or "رسالة من نوفا."}
 
 
 def parse_github_issue_command(text: str):
@@ -303,7 +322,7 @@ def parse_github_issue_command(text: str):
     return {"title": title or text.strip(), "body": f"الأمر الأصلي عبر واتساب:\n{text.strip()}"}
 
 
-# ================= إرسال واتساب عبر Green-API =================
+# ================= إرسال واتساب والدفع والإيصالات =================
 def send_whatsapp_message(chat_id: str, message: str):
     if not (GREEN_ID and GREEN_TOKEN and chat_id):
         return False
@@ -315,29 +334,117 @@ def send_whatsapp_message(chat_id: str, message: str):
         return False
 
 
-# ================= تمرير الرسائل إلى n8n Webhook =================
-def forward_to_n8n_webhook(chat_id: str, sender_phone: str, text: str, role: str, message_id: str = ""):
+def format_payment_receipt(
+    client_name: str,
+    service_name: str,
+    amount: str,
+    invoice_id: str,
+    payment_method: str = "متجر رائد / تمارا",
+) -> str:
+    issued_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    return (
+        f"🧾 *إيصال دفع إلكتروني — {PLATFORM_NAME}*\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        f"• *رقم الإيصال:* {invoice_id}\n"
+        f"• *اسم العميل:* {client_name}\n"
+        f"• *الخدمة / الباقة:* {service_name}\n"
+        f"• *المبلغ المدفوع:* {amount} ريال سعودي\n"
+        f"• *وسيلة الدفع:* {payment_method}\n"
+        f"• *حالة العملية:* مدفوعة ومؤكدة ✅\n"
+        f"• *التاريخ:* {issued_at}\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        "شكراً لثقتك بنا! سيبدأ فريقنا العمل على طلبك فوراً."
+    )
+
+
+def send_payment_receipt_to_client(
+    client_phone: str,
+    client_name: str = "عميلنا العزيز",
+    service_name: str = "باقة خدمات رقمية",
+    amount: str = "0",
+    invoice_id: str = "",
+    payment_method: str = "متجر رائد / تمارا",
+    client_email: str = "",
+):
+    target_chat = to_whatsapp_chat_id(client_phone)
+    if not target_chat:
+        return False, "رقم جوال العميل غير صالح."
+
+    inv = invoice_id.strip() or f"INV-{int(time.time())}"
+    receipt_text = format_payment_receipt(client_name, service_name, str(amount), inv, payment_method)
+    wa_ok = send_whatsapp_message(target_chat, receipt_text)
+
+    if client_email and EMAIL_RE.match(client_email.strip()):
+        execute_send_email(
+            client_email.strip(),
+            f"إيصال الدفع رقم {inv} - {PLATFORM_NAME}",
+            receipt_text.replace("*", ""),
+        )
+
+    if wa_ok:
+        STATE["receipts_sent"] += 1
+        log_activity("نوفا", "payment", f"إرسال إيصال {inv} إلى {normalize_phone(client_phone)}", "تم")
+        return True, f"تم إرسال إيصال الدفع ({inv}) إلى العميل عبر واتساب."
+    return False, "تعذر إرسال الإيصال عبر واتساب؛ تأكد من إعدادات Green-API."
+
+
+def parse_receipt_command(text: str):
+    if not any(k in text for k in ("إيصال", "ايصال", "فاتورة")):
+        return None
+    phone_match = re.search(r"(?:9665\d{8}|05\d{8}|5\d{8})", re.sub(r"[\s\-]+", "", text))
+    if not phone_match:
+        return None
+
+    amount_match = re.search(r"(?:بمبلغ|مبلغ|قيمة)\s*[:：]?\s*(\d+(?:\.\d+)?)", text)
+    amount = amount_match.group(1) if amount_match else "غير محدد"
+
+    inv_match = re.search(r"(?:رقم\s*(?:الفاتورة|الإيصال|الطلب)|INV)\s*[:：\-]?\s*([A-Za-z0-9\-]+)", text, re.IGNORECASE)
+    invoice_id = inv_match.group(1) if inv_match else f"INV-{int(time.time())}"
+
+    svc_match = re.search(r"(?:مقابل|خدمة|باقة)\s*[:：]?\s*(.+?)(?=\s*(?:رقم|بمبلغ|$))", text)
+    service_name = svc_match.group(1).strip() if svc_match else "باقة خدمات منصة وجهة"
+
+    return {
+        "client_phone": phone_match.group(0),
+        "amount": amount,
+        "invoice_id": invoice_id,
+        "service_name": service_name,
+    }
+
+
+# ================= تمرير الرسائل واستلام رد نوفا من n8n =================
+def ask_n8n_nova(chat_id: str, sender_phone: str, text: str, role: str, message_id: str = "") -> str:
     if not N8N_WEBHOOK_URL:
-        return False
+        return ""
     payload = {
         "channel": "whatsapp",
         "role": role,
         "chat_id": chat_id,
         "sender_phone": normalize_phone(sender_phone or chat_id),
         "message": text,
+        "chatInput": text,
         "message_id": message_id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     try:
-        r = httpx.post(N8N_WEBHOOK_URL, json=payload, timeout=15)
+        r = httpx.post(N8N_WEBHOOK_URL, json=payload, timeout=45)
         if r.status_code in (200, 201, 202):
             STATE["n8n_forwarded"] += 1
-            return True
+            data = r.json()
+            if isinstance(data, list) and data:
+                data = data[0]
+            if isinstance(data, dict):
+                return str(
+                    data.get("reply")
+                    or data.get("output")
+                    or data.get("text")
+                    or data.get("message")
+                    or ""
+                ).strip()
         print(f"n8n webhook status {r.status_code}: {r.text[:180]}")
-        return False
     except Exception as e:
         print(f"n8n webhook error ({type(e).__name__}): {e}")
-        return False
+    return ""
 
 
 # ================= معالجة الرسائل =================
@@ -362,6 +469,16 @@ def handle_owner_message(chat_id: str, text: str) -> str:
                 PENDING_CONFIRMATIONS.pop(pending_key, None)
                 log_activity("نوفا", "owner", "إلغاء إرسال الإيميل", "ملغي")
                 return "نوفا:\nتم إلغاء إرسال الإيميل."
+
+    receipt_cmd = parse_receipt_command(clean)
+    if receipt_cmd:
+        ok, msg = send_payment_receipt_to_client(
+            client_phone=receipt_cmd["client_phone"],
+            service_name=receipt_cmd["service_name"],
+            amount=receipt_cmd["amount"],
+            invoice_id=receipt_cmd["invoice_id"],
+        )
+        return f"نوفا:\n{'✅' if ok else '⚠️'} {msg}"
 
     lower_clean = clean.lower()
     is_abdulaziz = (
@@ -407,9 +524,24 @@ def handle_owner_message(chat_id: str, text: str) -> str:
 
 def handle_client_message(chat_id: str, text: str) -> str:
     clean = (text or "").strip()
+    payment_keywords = ("دفع", "رابط الدفع", "تمارا", "رائد", "أدفع", "ادفع", "اشترك", "اشتراك", "سداد")
+
+    if any(k in clean for k in payment_keywords):
+        reply = (
+            f"أهلاً بك في {PLATFORM_NAME}! 💳\n\n"
+            "يمكنك إتمام الدفع بكل سهولة وأمان عبر متجرنا الإلكتروني (مدى، Apple Pay، فيزا، أو التقسيط عبر تمارا):\n"
+            f"🔗 {PAYMENT_STORE_URL}\n\n"
+            "بمجرد إتمام الدفع سيصلك *إيصال الدفع الرسمي* هنا مباشرة على الواتساب. "
+            "إذا احتجت مساعدة في اختيار الباقة المناسبة أخبرني الآن!"
+        )
+        STATE["client_replies"] += 1
+        log_activity("نوفا", "client-payment", clean, "تم")
+        return reply
+
     reply = ask_ai(
         "نوفا",
-        f"ردّ باحترافية ولطف على رسالة عميل عبر واتساب باللغة المناسبة لرسالته:\n{clean}",
+        f"ردّ باحترافية ولطف باسم {PLATFORM_NAME} على رسالة عميل عبر واتساب باللغة المناسبة لرسالته، "
+        f"واذكر له إمكانية الدفع المباشر أو بالتقسيط عبر تمارا عند الحاجة:\n{clean}",
     )
     STATE["client_replies"] += 1
     log_activity("نوفا", "client", clean, "تم")
@@ -417,7 +549,7 @@ def handle_client_message(chat_id: str, text: str) -> str:
 
 
 # ================= تطبيق FastAPI =================
-app = FastAPI(title="Executive WhatsApp Bot", version=APP_VERSION)
+app = FastAPI(title="Wجهة / Nebras WhatsApp Bot", version=APP_VERSION)
 
 
 @app.get("/health")
@@ -429,10 +561,44 @@ async def health():
         "uptime_seconds": uptime_sec,
         "last_engine": STATE["last_engine"],
         "n8n_webhook_configured": bool(N8N_WEBHOOK_URL),
+        "n8n_handles_client_reply": N8N_HANDLES_CLIENT_REPLY,
+        "payment_store_configured": bool(PAYMENT_STORE_URL),
         "brevo_configured": bool(BREVO_API_KEY),
         "claude_configured": bool(claude_client),
         "gemini_configured": bool(gemini_client),
     }
+
+
+@app.post("/payment-receipt")
+async def payment_receipt_webhook(request: Request):
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+
+    if PAYMENT_WEBHOOK_SECRET:
+        token = request.headers.get("X-Webhook-Secret", "") or str(data.get("secret", ""))
+        if token != PAYMENT_WEBHOOK_SECRET:
+            raise HTTPException(status_code=401, detail="Unauthorized")
+
+    client_phone = str(data.get("client_phone") or data.get("phone") or "").strip()
+    client_name = str(data.get("client_name") or data.get("name") or "عميلنا العزيز").strip()
+    service_name = str(data.get("service_name") or data.get("product") or "باقة خدمات رقمية").strip()
+    amount = str(data.get("amount") or data.get("total") or "0").strip()
+    invoice_id = str(data.get("invoice_id") or data.get("order_id") or "").strip()
+    payment_method = str(data.get("payment_method") or "متجر رائد / تمارا").strip()
+    client_email = str(data.get("client_email") or data.get("email") or "").strip()
+
+    ok, msg = send_payment_receipt_to_client(
+        client_phone=client_phone,
+        client_name=client_name,
+        service_name=service_name,
+        amount=amount,
+        invoice_id=invoice_id,
+        payment_method=payment_method,
+        client_email=client_email,
+    )
+    return JSONResponse({"ok": ok, "message": msg}, status_code=200 if ok else 400)
 
 
 @app.post("/webhook")
@@ -475,7 +641,7 @@ async def webhook(request: Request):
     if not text:
         return JSONResponse({"status": "ignored", "reason": "non_text_or_empty"}, status_code=200)
 
-    if text.startswith(("نوفا:\n", "عبدالعزيز:\n", "✅", "⚠️")):
+    if text.startswith(("نوفا:\n", "عبدالعزيز:\n", "✅", "⚠️", "🧾 *إيصال دفع")):
         return JSONResponse({"status": "ignored", "reason": "bot_echo"}, status_code=200)
 
     STATE["messages_processed"] += 1
@@ -483,13 +649,24 @@ async def webhook(request: Request):
     if is_owner_chat(sender_phone, chat_id):
         if webhook_type == "outgoingMessageReceived" and not clean_is_direct_owner_command(text):
             return JSONResponse({"status": "ignored", "reason": "outgoing_non_command"}, status_code=200)
-        forward_to_n8n_webhook(chat_id, sender_phone, text, role="owner", message_id=id_msg)
-        reply_text = handle_owner_message(chat_id, text)
+        clean_cmd = re.sub(r"^(?:نوفا)\s*[:：\-،]?\s*", "", text).strip()
+        n8n_reply = ask_n8n_nova(chat_id, sender_phone, clean_cmd, role="owner", message_id=id_msg)
+        if n8n_reply:
+            STATE["client_replies"] += 1
+            log_activity("نوفا", "n8n-owner", clean_cmd, "تم")
+            reply_text = f"نوفا:\n{n8n_reply}" if not n8n_reply.startswith("نوفا:") else n8n_reply
+        else:
+            reply_text = handle_owner_message(chat_id, text)
     else:
         if webhook_type == "outgoingMessageReceived":
             return JSONResponse({"status": "ignored", "reason": "outgoing_client"}, status_code=200)
-        forward_to_n8n_webhook(chat_id, sender_phone, text, role="client", message_id=id_msg)
-        reply_text = handle_client_message(chat_id, text)
+        n8n_reply = ask_n8n_nova(chat_id, sender_phone, text, role="client", message_id=id_msg)
+        if n8n_reply:
+            STATE["client_replies"] += 1
+            log_activity("نوفا", "n8n-client", text, "تم")
+            reply_text = "" if N8N_HANDLES_CLIENT_REPLY else n8n_reply
+        else:
+            reply_text = "" if N8N_HANDLES_CLIENT_REPLY else handle_client_message(chat_id, text)
 
     if reply_text:
         send_whatsapp_message(chat_id, reply_text)
@@ -548,6 +725,7 @@ async def dashboard(key: str = Query(default="")):
       <span>إيميلات: {STATE['emails_sent']}</span>
       <span>مهام GitHub: {STATE['github_issues']}</span>
       <span>ردود العملاء: {STATE['client_replies']}</span>
+      <span>إيصالات: {STATE['receipts_sent']}</span>
       <span>مرسل لـ n8n: {STATE['n8n_forwarded']}</span>
       <span>المحرك: {STATE['last_engine']}</span>
     </div>

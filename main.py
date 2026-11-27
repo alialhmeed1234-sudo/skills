@@ -21,7 +21,7 @@ except Exception:
     genai = None
 
 
-APP_VERSION = "v7.5-n8n-response"
+APP_VERSION = "v7.6-landing-page"
 STARTED_AT = datetime.now(timezone.utc)
 
 # ================= متغيرات البيئة =================
@@ -147,7 +147,7 @@ PERSONAS = {
     "نوفا": (
         f"أنتِ (نوفا)، المديرة التنفيذية لخدمة العملاء والمبيعات في {PLATFORM_NAME}. "
         "تتحدثين باللغة العربية بوضوح ولطف واحترافية. تشرحين باقات المنصة (الألعاب التعليمية التفاعلية Play Forge، "
-        "باقات المحتوى والتسويق، وحلول الأتمتة والربط الذكي)، وتوضحين خيارات الدفع عبر متجر رائد والتقسيط عبر تمارا."
+        "التدريب الأونلاين المعتمد بالشهادات، باقات المحتوى والتسويق، وحلول الأتمتة والربط الذكي)، وتوضحين خيارات الدفع عبر متجر رائد والتقسيط عبر تمارا."
     ),
     "عبدالعزيز": (
         f"أنت (عبدالعزيز)، مطوّر برمجيات ومهندس أتمتة ومهام GitHub في {PLATFORM_NAME}. "
@@ -552,198 +552,153 @@ def handle_client_message(chat_id: str, text: str) -> str:
 app = FastAPI(title="Wجهة / Nebras WhatsApp Bot", version=APP_VERSION)
 
 
-@app.get("/health")
-async def health():
-    uptime_sec = int((datetime.now(timezone.utc) - STARTED_AT).total_seconds())
-    return {
-        "status": "ok",
-        "version": APP_VERSION,
-        "uptime_seconds": uptime_sec,
-        "last_engine": STATE["last_engine"],
-        "n8n_webhook_configured": bool(N8N_WEBHOOK_URL),
-        "n8n_handles_client_reply": N8N_HANDLES_CLIENT_REPLY,
-        "payment_store_configured": bool(PAYMENT_STORE_URL),
-        "brevo_configured": bool(BREVO_API_KEY),
-        "claude_configured": bool(claude_client),
-        "gemini_configured": bool(gemini_client),
-    }
-
-
-@app.post("/payment-receipt")
-async def payment_receipt_webhook(request: Request):
-    try:
-        data = await request.json()
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid JSON")
-
-    if PAYMENT_WEBHOOK_SECRET:
-        token = request.headers.get("X-Webhook-Secret", "") or str(data.get("secret", ""))
-        if token != PAYMENT_WEBHOOK_SECRET:
-            raise HTTPException(status_code=401, detail="Unauthorized")
-
-    client_phone = str(data.get("client_phone") or data.get("phone") or "").strip()
-    client_name = str(data.get("client_name") or data.get("name") or "عميلنا العزيز").strip()
-    service_name = str(data.get("service_name") or data.get("product") or "باقة خدمات رقمية").strip()
-    amount = str(data.get("amount") or data.get("total") or "0").strip()
-    invoice_id = str(data.get("invoice_id") or data.get("order_id") or "").strip()
-    payment_method = str(data.get("payment_method") or "متجر رائد / تمارا").strip()
-    client_email = str(data.get("client_email") or data.get("email") or "").strip()
-
-    ok, msg = send_payment_receipt_to_client(
-        client_phone=client_phone,
-        client_name=client_name,
-        service_name=service_name,
-        amount=amount,
-        invoice_id=invoice_id,
-        payment_method=payment_method,
-        client_email=client_email,
-    )
-    return JSONResponse({"ok": ok, "message": msg}, status_code=200 if ok else 400)
-
-
-@app.post("/webhook")
-async def webhook(request: Request):
-    cleanup_temp_state()
-    try:
-        payload = await request.json()
-    except Exception:
-        return JSONResponse({"status": "ignored", "reason": "invalid_json"}, status_code=200)
-
-    if not isinstance(payload, dict):
-        return JSONResponse({"status": "ignored"}, status_code=200)
-
-    webhook_type = payload.get("typeWebhook", "")
-    if webhook_type and webhook_type not in ("incomingMessageReceived", "outgoingMessageReceived"):
-        return JSONResponse({"status": "ignored", "type": webhook_type}, status_code=200)
-
-    id_msg = str(payload.get("idMessage") or "").strip()
-    if id_msg:
-        if id_msg in SEEN_WEBHOOK_IDS:
-            return JSONResponse({"status": "duplicate"}, status_code=200)
-        SEEN_WEBHOOK_IDS[id_msg] = time.time()
-
-    sender_data = payload.get("senderData") or {}
-    chat_id = str(sender_data.get("chatId") or "").strip()
-    sender_phone = str(sender_data.get("sender") or "").strip()
-
-    if not chat_id or chat_id.endswith("@g.us") or chat_id == "status@broadcast":
-        return JSONResponse({"status": "ignored", "reason": "group_or_status"}, status_code=200)
-
-    msg_data = payload.get("messageData") or {}
-    msg_type = msg_data.get("typeMessage", "")
-
-    text = ""
-    if msg_type == "textMessage":
-        text = ((msg_data.get("textMessageData") or {}).get("textMessage") or "").strip()
-    elif msg_type == "extendedTextMessage":
-        text = ((msg_data.get("extendedTextMessageData") or {}).get("text") or "").strip()
-
-    if not text:
-        return JSONResponse({"status": "ignored", "reason": "non_text_or_empty"}, status_code=200)
-
-    if text.startswith(("نوفا:\n", "عبدالعزيز:\n", "✅", "⚠️", "🧾 *إيصال دفع")):
-        return JSONResponse({"status": "ignored", "reason": "bot_echo"}, status_code=200)
-
-    STATE["messages_processed"] += 1
-
-    if is_owner_chat(sender_phone, chat_id):
-        if webhook_type == "outgoingMessageReceived" and not clean_is_direct_owner_command(text):
-            return JSONResponse({"status": "ignored", "reason": "outgoing_non_command"}, status_code=200)
-        clean_cmd = re.sub(r"^(?:نوفا)\s*[:：\-،]?\s*", "", text).strip()
-        n8n_reply = ask_n8n_nova(chat_id, sender_phone, clean_cmd, role="owner", message_id=id_msg)
-        if n8n_reply:
-            STATE["client_replies"] += 1
-            log_activity("نوفا", "n8n-owner", clean_cmd, "تم")
-            reply_text = f"نوفا:\n{n8n_reply}" if not n8n_reply.startswith("نوفا:") else n8n_reply
-        else:
-            reply_text = handle_owner_message(chat_id, text)
-    else:
-        if webhook_type == "outgoingMessageReceived":
-            return JSONResponse({"status": "ignored", "reason": "outgoing_client"}, status_code=200)
-        n8n_reply = ask_n8n_nova(chat_id, sender_phone, text, role="client", message_id=id_msg)
-        if n8n_reply:
-            STATE["client_replies"] += 1
-            log_activity("نوفا", "n8n-client", text, "تم")
-            reply_text = "" if N8N_HANDLES_CLIENT_REPLY else n8n_reply
-        else:
-            reply_text = "" if N8N_HANDLES_CLIENT_REPLY else handle_client_message(chat_id, text)
-
-    if reply_text:
-        send_whatsapp_message(chat_id, reply_text)
-
-    return JSONResponse({"status": "ok"}, status_code=200)
-
-
-def clean_is_direct_owner_command(text: str) -> bool:
-    t = (text or "").strip().lower()
-    if t in ("نعم", "اي", "ايه", "أكيد", "اكيد", "تم", "yes", "y", "ok", "موافق", "لا", "الغ", "إلغاء", "الغاء", "no", "n", "cancel"):
-        return True
-    return t.startswith(("نوفا", "عبدالعزيز", "عزيز"))
-
-
-@app.get("/dashboard", response_class=HTMLResponse)
-async def dashboard(key: str = Query(default="")):
-    if not DASHBOARD_KEY or key != DASHBOARD_KEY:
-        raise HTTPException(status_code=404, detail="Not Found")
-
-    rows_html = ""
-    for item in STATE["activity"]:
-        rows_html += (
-            "<tr>"
-            f"<td>{item['time']}</td>"
-            f"<td>{item['persona']}</td>"
-            f"<td>{item['source']}</td>"
-            f"<td>{item['summary']}</td>"
-            f"<td>{item['status']}</td>"
-            "</tr>"
-        )
-
-    if not rows_html:
-        rows_html = "<tr><td colspan='5'>لا توجد عمليات مسجلة بعد.</td></tr>"
-
+@app.get("/", response_class=HTMLResponse)
+async def home():
+    wa_target = MY_PHONE if MY_PHONE else "966550298556"
     html = f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>لوحة المتابعة - {APP_VERSION}</title>
+  <title>منصة نبراس | وجهة للابتكار والتدريب</title>
   <style>
-    body {{ font-family: Tahoma, Arial, sans-serif; background: #1e2229; color: #f1f5f9; margin: 0; padding: 24px; }}
-    .top {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }}
-    .stats {{ display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: #cbd5e1; }}
-    .stats span {{ background: #2b303a; padding: 6px 12px; border-radius: 6px; }}
-    table {{ width: 100%; border-collapse: collapse; background: #262b34; border-radius: 8px; overflow: hidden; }}
-    th, td {{ padding: 10px 12px; border-bottom: 1px solid #363d4a; text-align: right; font-size: 13px; }}
-    th {{ background: #2f3542; color: #e2e8f0; }}
+    :root {{
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }}
+    header {{
+      padding: 44px 20px 32px;
+      text-align: center;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid #334155;
+    }}
+    .badge {{
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }}
+    h1 {{ font-size: 26px; margin-bottom: 12px; }}
+    header p {{ color: var(--muted); max-width: 640px; margin: 0 auto 22px; font-size: 15px; }}
+    .cta-group {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }}
+    .btn {{
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: bold;
+      text-decoration: none;
+      font-size: 14px;
+    }}
+    .btn-primary {{ background: var(--accent); color: #ffffff; }}
+    .btn-primary:hover {{ background: var(--accent-hover); }}
+    .btn-secondary {{ background: #334155; color: #f8fafc; }}
+    .container {{ max-width: 1020px; margin: 0 auto; padding: 32px 20px 84px; }}
+    .grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }}
+    .card {{
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }}
+    .card h3 {{ font-size: 17px; margin-bottom: 8px; color: #ffffff; }}
+    .card p {{ color: var(--muted); font-size: 14px; margin-bottom: 14px; }}
+    .price {{ font-size: 14px; font-weight: bold; color: var(--accent); margin-bottom: 12px; }}
+    .card a {{
+      text-align: center;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+    }}
+    footer {{
+      text-align: center;
+      padding: 20px 16px 88px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid #1e293b;
+    }}
+    .wa-float {{
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 9999;
+      background: #25D366;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 14px;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+    }}
   </style>
 </head>
 <body>
-  <div class="top">
-    <h2>لوحة المتابعة ({APP_VERSION})</h2>
-    <div class="stats">
-      <span>الرسائل: {STATE['messages_processed']}</span>
-      <span>إيميلات: {STATE['emails_sent']}</span>
-      <span>مهام GitHub: {STATE['github_issues']}</span>
-      <span>ردود العملاء: {STATE['client_replies']}</span>
-      <span>إيصالات: {STATE['receipts_sent']}</span>
-      <span>مرسل لـ n8n: {STATE['n8n_forwarded']}</span>
-      <span>المحرك: {STATE['last_engine']}</span>
+  <header>
+    <span class="badge">منصة نبراس • وجهة للابتكار والتدريب</span>
+    <h1>تعلّم تفاعلي، ألعاب تدريبية مخصصة، وحلول أتمتة ذكية</h1>
+    <p>نحوّل التدريب والخدمات الرقمية إلى تجربة تطبيقية متكاملة بشهادات معتمدة، ألعاب تفاعلية عبر Play Forge، وخدمة عملاء آلية عبر واتساب مع الدفع المباشر والتقسيط عبر تمارا.</p>
+    <div class="cta-group">
+      <a class="btn btn-primary" href="https://wa.me/{wa_target}?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B2%D8%B1%D8%AA%20%D9%85%D9%86%D8%B5%D8%A9%20%D9%86%D8%A8%D8%B1%D8%A7%D8%B3%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1." target="_blank">ابدأ المحادثة مع نوفا عبر واتساب</a>
+      <a class="btn btn-secondary" href="https://www.instagram.com/nebras_academy2030" target="_blank">حساب إنستغرام الرسمي</a>
     </div>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>الوقت</th>
-        <th>المسؤول</th>
-        <th>الجهة</th>
-        <th>الملخص</th>
-        <th>الحالة</th>
-      </tr>
-    </thead>
-    <tbody>
-      {rows_html}
-    </tbody>
-  </table>
-</body>
-</html>"""
-    return HTMLResponse(content=html)
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>التدريب الأونلاين المعتمد بشهادات</h3>
+          <p>برامج تدريبية تطبيقية أونلاين بمحتوى معتمد، إدارة كاملة للدعوات واستقطاب المتدربين، وشهادات إتمام برقم تحقق تسلسلي.</p>
+        </div>
+        <div>
+          <div class="price">يبدأ من 290 ريال للمتدرب • باقات خاصة للجهات</div>
+          <a href="https://wa.me/{wa_target}?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AA%D8%AF%D8%B1%D9%8A%D8%A8%20%D8%A7%D9%84%D8%A3%D9%88%D9%86%D9%84%D8%A7%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D8%B4%D9%87%D8%A7%D8%AF%D8%A7%D8%AA." target="_blank">اطلب تفاصيل البرامج</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>استوديو Play Forge للألعاب التعليمية</h3>
+          <p>تصميم ألعاب تعليمية وتدريبية تفاعلية مخصصة بهوية مدرستك أو مركزك التدريبي مع تقارير أداء المتدربين.</p>
+        </div>
+        <div>
+          <div class="price">تبدأ الباقات من 1,490 ريال (متاح تقسيط تمارا)</div>
+          <a href="https://wa.me/{wa_target}?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%84%D8%B9%D8%A8%D8%A9%20%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9%20%D8%B9%D8%A8%D8%B1%20Play%20Forge." target="_blank">اطلب لعبتك التفاعلية</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>أتمتة المبيعات وخدمة العملاء (وجهة)</h3>
+          <p>ربط واتساب منشأتك بنظام رد آلي ذكي 24/7، إرسال روابط الدفع والإيصالات الرسمية، وتوثيق الطلبات تلقائياً.</p>
+        </div>
+        <div>
+          <div class="price">باقة الإطلاق تبدأ من 1,800 ريال</div>
+          <a href="

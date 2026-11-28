@@ -21,7 +21,7 @@ except Exception:
     genai = None
 
 
-APP_VERSION = "v7.6-landing-page"
+APP_VERSION = "v8.0-six-platforms-closing"
 STARTED_AT = datetime.now(timezone.utc)
 
 # ================= متغيرات البيئة =================
@@ -34,6 +34,7 @@ N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "").strip()
 N8N_HANDLES_CLIENT_REPLY = os.getenv("N8N_HANDLES_CLIENT_REPLY", "false").strip().lower() == "true"
 
 PLATFORM_NAME = os.getenv("PLATFORM_NAME", "منصة وجهة / نبراس").strip()
+BASE_SITE_URL = os.getenv("BASE_SITE_URL", "https://skills-5fpk.onrender.com").rstrip("/")
 PAYMENT_STORE_URL = os.getenv("PAYMENT_STORE_URL", "https://raed.sa").strip()
 PAYMENT_WEBHOOK_SECRET = os.getenv("PAYMENT_WEBHOOK_SECRET", "").strip()
 
@@ -61,6 +62,101 @@ DASHBOARD_KEY = os.getenv("DASHBOARD_KEY", "").strip()
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
 
+# ================= بيانات المنصات الست وعروض الإغلاق =================
+PLATFORMS = {
+    "playforge": {
+        "code": "01",
+        "title": "Play Forge — الألعاب التعليمية والتفاعلية",
+        "short_desc": "ألعاب تعليمية وتدريبية تفاعلية مخصصة بهوية الجهة مع تقارير أداء المتدربين.",
+        "final_product": "لعبة ويب تفاعلية جاهزة بالهوية البصرية للجهة + رابط مشاركة مباشر للطلاب/المتدربين + لوحة نتائج وتقارير أداء.",
+        "included": [
+            "تصميم لعبة تعليمية تفاعلية متكاملة (أسئلة، تحديات، سيناريوهات، نقاط، ولوحة متصدرين)",
+            "تخصيص الألوان والشعار والهوية البصرية الخاصة بالمدرسة أو المركز التدريبي",
+            "رابط تشغيل مباشر يعمل على الجوال والكمبيوتر دون تحميل معقد",
+            "عرض توضيحي (Demo) وتعديل نهائي قبل التسليم الرسمي"
+        ],
+        "basic_price": "1,490 ريال",
+        "pro_price": "2,490 ريال (الأكثر طلباً + تصميم هوية مجاني عند التأكيد خلال 24 ساعة)",
+        "demo_url": f"{BASE_SITE_URL}/platform/playforge#demo",
+    },
+    "nebras": {
+        "code": "02",
+        "title": "أكاديمية نبراس — التدريب الأونلاين والشهادات",
+        "short_desc": "برامج تدريبية تطبيقية أونلاين، إدارة دعوات المتدربين، وإصدار شهادات إتمام برقم تحقق.",
+        "final_product": "حقيبة تدريبية تطبيقية متكاملة + نظام تسجيل ودعوات للمتدربين + شهادات إتمام رقمية قابلة للتحقق.",
+        "included": [
+            "محتوى تدريبي عملي منظم ووحدات تطبيقية واضحة",
+            "إدارة دعوات وتسجيل المتدربين ومتابعة الحضور والإتمام",
+            "إصدار شهادات إتمام باسم المتدرب برقم تسلسلي للتحقق",
+            "إمكانية الترقية لباقات الجهات والمجموعات مع تقسيط عبر تمارا"
+        ],
+        "basic_price": "390 ريال للمتدرب",
+        "pro_price": "1,950 ريال لباقة الجهات (حتى 30 متدرباً + مقعدين مجاناً عند الحجز اليوم)",
+        "demo_url": f"{BASE_SITE_URL}/platform/nebras#demo",
+    },
+    "wijhah": {
+        "code": "03",
+        "title": "وجهة — الأتمتة ووكلاء واتساب الذكيين",
+        "short_desc": "ربط واتساب بنظام رد آلي ذكي، إرسال عروض الأسعار وروابط الدفع، وإصدار إيصالات تلقائية.",
+        "final_product": "مسار أتمتة متكامل على واتساب + ربط جدول المتابعة والإيصالات + نموذج إغلاق مبيعات يعمل 24/7.",
+        "included": [
+            "إعداد وكيل محادثة ذكي يرد فوراً على استفسارات العملاء باللهجة المناسبة",
+            "إرسال عروض الأسعار والروابط التجريبية وخيارات الدفع/تمارا تلقائياً",
+            "توثيق بيانات العملاء والطلبات في جدول متابعة منظم",
+            "إرسال إيصالات الدفع الإلكترونية الرسمية عبر واتساب فور السداد"
+        ],
+        "basic_price": "1,800 ريال",
+        "pro_price": "3,200 ريال (الأكثر طلباً + شهر دعم وتشغيل مجاني)",
+        "demo_url": f"{BASE_SITE_URL}/platform/wijhah#demo",
+    },
+    "health-ambassador": {
+        "code": "04",
+        "title": "سفير الابتكار الصحي — الإرشاد وبراءات الاختراع",
+        "short_desc": "تطوير الأفكار والمشاريع الصحية والابتكارية وصياغة مسارات الحماية والملكية الفكرية.",
+        "final_product": "تقرير تقييم وهيكلة للابتكار الصحي + مسودة أولية لملف الحماية/براءة الاختراع + خارطة طريق للتنفيذ.",
+        "included": [
+            "تحليل الفكرة الطبية/التأهيلية وتحديد نقطة التميز والجدوى التطبيقية",
+            "تنظيم عناصر الوصف التقني والرسومات/النماذج التوضيحية المطلوبة",
+            "إعداد خطة خطوات التقديم والامتثال والملكية الفكرية",
+            "جلسة متابعة مباشرة لمراجعة المخرجات قبل الاعتماد"
+        ],
+        "basic_price": "450 ريال",
+        "pro_price": "2,200 ريال (المرافقة الكاملة + مراجعة ملف الصياغة)",
+        "demo_url": f"{BASE_SITE_URL}/platform/health-ambassador#demo",
+    },
+    "nakhlah-tech": {
+        "code": "05",
+        "title": "نخلة تك — حلول الاستدامة والابتكار البيئي",
+        "short_desc": "تطوير حلول ومنتجات مستدامة من مخلفات النخيل مع نماذج أولية وعروض جدوى.",
+        "final_product": "ملف نموذج أولي لمنتج مستدام من مشتقات النخيل + دراسة جدوى مبسطة + عرض تعريفي جاهز للجهات.",
+        "included": [
+            "اختيار التطبيق الأنسب من مخلفات النخيل (تغليف، خامات، أو حلول بيئية)",
+            "تصميم المواصفات الأولية للمنتج وتقدير تكاليف الإنتاج والتشغيل",
+            "إعداد عرض تقديمي (Pitch Deck) مختصر يوضح القيمة السوقية والاستدامة",
+            "إمكانية الدفع عبر متجر رائد أو التقسيط عبر تمارا"
+        ],
+        "basic_price": "1,650 ريال",
+        "pro_price": "2,900 ريال (نموذج أولي متكامل + عرض جدوى واستثمار)",
+        "demo_url": f"{BASE_SITE_URL}/platform/nakhlah-tech#demo",
+    },
+    "content-studio": {
+        "code": "06",
+        "title": "استوديو المحتوى والحملات التسويقية",
+        "short_desc": "خطط محتوى شهرية، تصاميم ونصوص إعلانية جاهزة للنشر، وإدارة حملات لاستقطاب العملاء.",
+        "final_product": "رزمة محتوى شهرية جاهزة للنشر + نصوص إعلانية ورسائل إغلاق + خطة نشر متكاملة.",
+        "included": [
+            "تقويم محتوى شهري مصمم لرفع التفاعل وتحويل المتابعين إلى عملاء",
+            "تصاميم ونصوص جاهزة لمنصات التواصل والواتساب",
+            "تحديد زوايا الإغراء والعروض الترويجية للمنتجات والخدمات",
+            "تقارير أداء أسبوعية لتحسين النتائج باستمرار"
+        ],
+        "basic_price": "1,200 ريال شهرياً",
+        "pro_price": "2,600 ريال شهرياً (20 منشور + 4 فيديوهات قصيرة + إدارة حملة)",
+        "demo_url": f"{BASE_SITE_URL}/platform/content-studio#demo",
+    },
+}
+
+
 # ================= العملاء =================
 claude_client = None
 if anthropic and ANTHROPIC_API_KEY:
@@ -85,6 +181,7 @@ STATE = {
     "client_replies": 0,
     "n8n_forwarded": 0,
     "receipts_sent": 0,
+    "leads_captured": 0,
     "last_engine": "none",
     "activity": [],
 }
@@ -131,6 +228,8 @@ def to_whatsapp_chat_id(phone_or_chat: str) -> str:
     digits = normalize_phone(val)
     if digits.startswith("05") and len(digits) == 10:
         digits = "966" + digits[1:]
+    elif digits.startswith("5") and len(digits) == 9:
+        digits = "966" + digits
     return f"{digits}@c.us" if digits else ""
 
 
@@ -145,9 +244,9 @@ def is_owner_chat(sender_phone: str, chat_id: str) -> bool:
 # ================= الذكاء الاصطناعي =================
 PERSONAS = {
     "نوفا": (
-        f"أنتِ (نوفا)، المديرة التنفيذية لخدمة العملاء والمبيعات في {PLATFORM_NAME}. "
-        "تتحدثين باللغة العربية بوضوح ولطف واحترافية. تشرحين باقات المنصة (الألعاب التعليمية التفاعلية Play Forge، "
-        "التدريب الأونلاين المعتمد بالشهادات، باقات المحتوى والتسويق، وحلول الأتمتة والربط الذكي)، وتوضحين خيارات الدفع عبر متجر رائد والتقسيط عبر تمارا."
+        f"أنتِ (نوفا)، مديرة المبيعات التنفيذية في {PLATFORM_NAME}. "
+        "تتحدثين باللغة العربية بلهجة سعودية بيضاء احترافية ومقنعة. هدفك حصر العميل في العروض التي تناسبنا "
+        "مع إرسال عرض السعر والرابط التجريبي وبطاقة العرض، وإنهاء كل رد بـ 3 خيارات إغلاق مرقّمة (1، 2، 3) دون أسئلة مفتوحة."
     ),
     "عبدالعزيز": (
         f"أنت (عبدالعزيز)، مطوّر برمجيات ومهندس أتمتة ومهام GitHub في {PLATFORM_NAME}. "
@@ -322,7 +421,7 @@ def parse_github_issue_command(text: str):
     return {"title": title or text.strip(), "body": f"الأمر الأصلي عبر واتساب:\n{text.strip()}"}
 
 
-# ================= إرسال واتساب والدفع والإيصالات =================
+# ================= إرسال واتساب والدفع والإيصالات والعروض =================
 def send_whatsapp_message(chat_id: str, message: str):
     if not (GREEN_ID and GREEN_TOKEN and chat_id):
         return False
@@ -332,6 +431,35 @@ def send_whatsapp_message(chat_id: str, message: str):
         return r.status_code in (200, 201)
     except Exception:
         return False
+
+
+def build_closing_offer_message(client_name: str, platform_slug: str) -> str:
+    p = PLATFORMS.get(platform_slug, PLATFORMS["wijhah"])
+    name_str = client_name.strip() if client_name and client_name.strip() else "عميلنا الكريم"
+    return (
+        f"أهلاً بك يا {name_str} في *{PLATFORM_NAME}* 🌿\n\n"
+        f"*بطاقة العرض — {p['title']}*\n"
+        f"المنتج النهائي: {p['final_product']}\n"
+        f"الرابط التجريبي: {p['demo_url']}\n\n"
+        f"*عرض السعر الحصري (صالح 24 ساعة):*\n"
+        f"• الباقة الأساسية: {p['basic_price']}\n"
+        f"• الباقة المميزة: {p['pro_price']}\n"
+        f"• الدفع المباشر أو التقسيط الميسر عبر تمارا متاح عبر: {PAYMENT_STORE_URL}\n\n"
+        "اختر المسار الأنسب لك بإرسال الرقم فقط:\n"
+        "1. اعتماد الباقة المميزة (بالعرض الإضافي) وإصدار رابط الدفع/تمارا الآن\n"
+        "2. اعتماد الباقة الأساسية وتثبيت السعر اليوم\n"
+        "3. حجز مكالمة سريعة (10 دقائق) لاعتماد الهوية وبدء التنفيذ"
+    )
+
+
+def forward_lead_to_n8n(payload: dict):
+    if not N8N_WEBHOOK_URL:
+        return
+    try:
+        httpx.post(N8N_WEBHOOK_URL, json=payload, timeout=20)
+        STATE["n8n_forwarded"] += 1
+    except Exception:
+        pass
 
 
 def format_payment_receipt(
@@ -524,197 +652,336 @@ def handle_owner_message(chat_id: str, text: str) -> str:
 
 def handle_client_message(chat_id: str, text: str) -> str:
     clean = (text or "").strip()
-    payment_keywords = ("دفع", "رابط الدفع", "تمارا", "رائد", "أدفع", "ادفع", "اشترك", "اشتراك", "سداد")
-
-    if any(k in clean for k in payment_keywords):
-        reply = (
-            f"أهلاً بك في {PLATFORM_NAME}! 💳\n\n"
-            "يمكنك إتمام الدفع بكل سهولة وأمان عبر متجرنا الإلكتروني (مدى، Apple Pay، فيزا، أو التقسيط عبر تمارا):\n"
-            f"🔗 {PAYMENT_STORE_URL}\n\n"
-            "بمجرد إتمام الدفع سيصلك *إيصال الدفع الرسمي* هنا مباشرة على الواتساب. "
-            "إذا احتجت مساعدة في اختيار الباقة المناسبة أخبرني الآن!"
-        )
+    if clean in ("1", "2", "3"):
+        if clean in ("1", "2"):
+            pkg_label = "الباقة المميزة" if clean == "1" else "الباقة الأساسية"
+            reply = (
+                f"تم تثبيت اختيارك لـ *{pkg_label}* بنجاح ✅\n\n"
+                f"لإصدار الفاتورة وإتمام الدفع المباشر أو التقسيط عبر تمارا:\n"
+                f"🔗 {PAYMENT_STORE_URL}\n\n"
+                "أرسل الآن *الاسم الكريم + البريد الإلكتروني* لإرسال الإيصال الرسمي وبدء التنفيذ فوراً."
+            )
+        else:
+            wa_owner = MY_PHONE if MY_PHONE else "966550298556"
+            reply = (
+                "تم تسجيل طلب المكالمة السريعة (10 دقائق) لاعتماد الهوية وبدء التنفيذ ✅\n\n"
+                f"يمكنك التأكيد المباشر هنا أو عبر الرابط: https://wa.me/{wa_owner}"
+            )
         STATE["client_replies"] += 1
-        log_activity("نوفا", "client-payment", clean, "تم")
+        log_activity("نوفا", "client-close", f"اختيار {clean}: {clean}", "تم")
         return reply
 
-    reply = ask_ai(
-        "نوفا",
-        f"ردّ باحترافية ولطف باسم {PLATFORM_NAME} على رسالة عميل عبر واتساب باللغة المناسبة لرسالته، "
-        f"واذكر له إمكانية الدفع المباشر أو بالتقسيط عبر تمارا عند الحاجة:\n{clean}",
-    )
+    slug = "wijhah"
+    if any(k in clean.lower() for k in ("لعبة", "العاب", "ألعاب", "play forge", "playforge", "طالب")):
+        slug = "playforge"
+    elif any(k in clean.lower() for k in ("شهادة", "شهادات", "دورة", "تدريب", "نبراس")):
+        slug = "nebras"
+    elif any(k in clean.lower() for k in ("براءة", "اختراع", "صحي", "سفير")):
+        slug = "health-ambassador"
+    elif any(k in clean.lower() for k in ("نخلة", "نخله", "استدامة", "بيئي")):
+        slug = "nakhlah-tech"
+    elif any(k in clean.lower() for k in ("محتوى", "تسويق", "حملة", "إعلان", "اعلان")):
+        slug = "content-studio"
+
+    reply = build_closing_offer_message("عميلنا الكريم", slug)
     STATE["client_replies"] += 1
     log_activity("نوفا", "client", clean, "تم")
     return reply
 
 
 # ================= تطبيق FastAPI =================
-app = FastAPI(title="Wجهة / Nebras WhatsApp Bot", version=APP_VERSION)
+app = FastAPI(title="Wجهة / Nebras Platform & WhatsApp Bot", version=APP_VERSION)
 
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
     wa_target = MY_PHONE if MY_PHONE else "966550298556"
+    store_url = PAYMENT_STORE_URL if PAYMENT_STORE_URL else "https://raed.sa"
+
+    cards_html = ""
+    for slug, p in PLATFORMS.items():
+        cards_html += (
+            '<div class="card">'
+            '<div>'
+            f'<div class="card-top"><span class="num">المنصة {p["code"]}</span></div>'
+            f'<h3>{p["title"]}</h3>'
+            f'<p>{p["short_desc"]}</p>'
+            '</div>'
+            '<div>'
+            f'<div class="price">تبدأ من {p["basic_price"]} • {p["pro_price"]}</div>'
+            '<div class="card-actions">'
+            f'<a class="btn-outline" href="/platform/{slug}">استعراض التفاصيل والمنتج النهائي</a>'
+            f'<a class="btn-wa" href="https://wa.me/__WA_TARGET__?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B9%D8%B1%D8%B6%20__SLUG__." target="_blank">طلب العرض فوراً</a>'
+            '</div>'
+            '</div>'
+            '</div>'
+        ).replace("__SLUG__", slug)
+
     html = """<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>منصة نبراس | وجهة للابتكار والتدريب</title>
+  <title>منصة نبراس | وجهة للابتكار والتدريب والمنصات الست</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
+      --surface: #111827;
       --card: #1e293b;
+      --border: #334155;
       --accent: #10b981;
-      --accent-hover: #059669;
+      --accent-dark: #059669;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
-    }
+    body { font-family: Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; }
     header {
-      padding: 44px 20px 32px;
+      padding: 44px 20px 34px;
       text-align: center;
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      border-bottom: 1px solid #334155;
+      background: linear-gradient(180deg, #172554 0%, #0b1120 100%);
+      border-bottom: 1px solid var(--border);
     }
     .badge {
       display: inline-block;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--accent);
-      padding: 6px 14px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: bold;
       margin-bottom: 14px;
     }
-    h1 { font-size: 26px; margin-bottom: 12px; }
-    header p { color: var(--muted); max-width: 640px; margin: 0 auto 22px; font-size: 15px; }
-    .cta-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    h1 { font-size: 27px; margin-bottom: 12px; color: #ffffff; }
+    header p { color: #cbd5e1; max-width: 740px; margin: 0 auto 22px; font-size: 15px; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
     .btn {
-      display: inline-block;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-weight: bold;
-      text-decoration: none;
-      font-size: 14px;
+      display: inline-block; padding: 11px 20px; border-radius: 10px;
+      font-weight: bold; text-decoration: none; font-size: 14px;
     }
     .btn-primary { background: var(--accent); color: #ffffff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: #334155; color: #f8fafc; }
-    .container { max-width: 1020px; margin: 0 auto; padding: 32px 20px 84px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 18px;
-    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 34px 20px 90px; }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 20px; }
+    .section-head h2 { font-size: 21px; color: #ffffff; }
+    .section-head span { font-size: 13px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
     .card {
-      background: var(--card);
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .card h3 { font-size: 17px; margin-bottom: 8px; color: #ffffff; }
-    .card p { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
-    .price { font-size: 14px; font-weight: bold; color: var(--accent); margin-bottom: 12px; }
-    .card a {
-      text-align: center;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 10px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: bold;
+    .card-top { margin-bottom: 8px; }
+    .num {
+      background: rgba(16, 185, 129, 0.15); color: #34d399;
+      font-weight: bold; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    }
+    .card h3 { font-size: 17px; color: #ffffff; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .price {
+      font-size: 13px; font-weight: bold; color: #34d399;
+      background: rgba(15, 23, 42, 0.65); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px;
+    }
+    .card-actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn-outline {
+      display: block; text-align: center; background: #0f172a; color: #f8fafc;
+      border: 1px solid #475569; padding: 9px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold;
+    }
+    .btn-wa {
+      display: block; text-align: center; background: var(--accent); color: #ffffff;
+      padding: 9px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold;
     }
     footer {
-      text-align: center;
-      padding: 20px 16px 88px;
-      color: var(--muted);
-      font-size: 13px;
-      border-top: 1px solid #1e293b;
+      text-align: center; padding: 24px 16px 95px; color: var(--muted); font-size: 13px; border-top: 1px solid #1e293b;
     }
     .wa-float {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      z-index: 9999;
-      background: #25D366;
-      color: #ffffff;
-      padding: 12px 18px;
-      border-radius: 50px;
-      font-weight: bold;
-      font-size: 14px;
-      text-decoration: none;
-      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+      position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: #25D366;
+      color: #ffffff; padding: 12px 18px; border-radius: 50px; font-weight: bold; font-size: 14px;
+      text-decoration: none; box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
     }
   </style>
 </head>
 <body>
   <header>
     <span class="badge">منصة نبراس • وجهة للابتكار والتدريب</span>
-    <h1>تعلّم تفاعلي، ألعاب تدريبية مخصصة، وحلول أتمتة ذكية</h1>
-    <p>نحوّل التدريب والخدمات الرقمية إلى تجربة تطبيقية متكاملة بشهادات معتمدة، ألعاب تفاعلية عبر Play Forge، وخدمة عملاء آلية عبر واتساب مع الدفع المباشر والتقسيط عبر تمارا.</p>
-    <div class="cta-group">
-      <a class="btn btn-primary" href="https://wa.me/__WA_TARGET__?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B2%D8%B1%D8%AA%20%D9%85%D9%86%D8%B5%D8%A9%20%D9%86%D8%A8%D8%B1%D8%A7%D8%B3%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1." target="_blank">ابدأ المحادثة مع نوفا عبر واتساب</a>
-      <a class="btn btn-secondary" href="https://www.instagram.com/nebras_academy2030" target="_blank">حساب إنستغرام الرسمي</a>
+    <h1>منظومة المنصات الست: تدريب، ألعاب تفاعلية، وأتمتة ذكية</h1>
+    <p>اختر المنصة المناسبة لاستعراض المخرجات والمنتج النهائي، واستلام عرض السعر والرابط التجريبي مباشرة عبر نوفا على واتساب مع الدفع المباشر والتقسيط عبر تمارا.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://wa.me/__WA_TARGET__?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%B1%D9%88%D8%B6%20%D9%85%D9%86%D8%B5%D8%A9%20%D9%86%D8%A8%D8%B1%D8%A7%D8%B3." target="_blank">تحدث مع نوفا عبر واتساب</a>
+      <a class="btn btn-secondary" href="__STORE_URL__" target="_blank">بوابة الدفع وتمارا</a>
+      <a class="btn btn-secondary" href="https://www.instagram.com/nebras_academy2030" target="_blank">حساب إنستغرام</a>
     </div>
   </header>
 
   <main class="container">
+    <div class="section-head">
+      <h2>المنصات والخدمات الست</h2>
+      <span>اضغط على أي منصة لعرض التفاصيل والمنتج النهائي وإرسال العرض فوراً</span>
+    </div>
     <div class="grid">
-      <div class="card">
-        <div>
-          <h3>التدريب الأونلاين المعتمد بشهادات</h3>
-          <p>برامج تدريبية تطبيقية أونلاين بمحتوى معتمد، إدارة كاملة للدعوات واستقطاب المتدربين، وشهادات إتمام برقم تحقق تسلسلي.</p>
-        </div>
-        <div>
-          <div class="price">يبدأ من 290 ريال للمتدرب • باقات خاصة للجهات</div>
-          <a href="https://wa.me/__WA_TARGET__?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AA%D8%AF%D8%B1%D9%8A%D8%A8%20%D8%A7%D9%84%D8%A3%D9%88%D9%86%D9%84%D8%A7%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D8%B4%D9%87%D8%A7%D8%AF%D8%A7%D8%AA." target="_blank">اطلب تفاصيل البرامج</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h3>استوديو Play Forge للألعاب التعليمية</h3>
-          <p>تصميم ألعاب تعليمية وتدريبية تفاعلية مخصصة بهوية مدرستك أو مركزك التدريبي مع تقارير أداء المتدربين.</p>
-        </div>
-        <div>
-          <div class="price">تبدأ الباقات من 1,490 ريال (متاح تقسيط تمارا)</div>
-          <a href="https://wa.me/__WA_TARGET__?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%84%D8%B9%D8%A8%D8%A9%20%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9%20%D8%B9%D8%A8%D8%B1%20Play%20Forge." target="_blank">اطلب لعبتك التفاعلية</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h3>أتمتة المبيعات وخدمة العملاء (وجهة)</h3>
-          <p>ربط واتساب منشأتك بنظام رد آلي ذكي 24/7، إرسال روابط الدفع والإيصالات الرسمية، وتوثيق الطلبات تلقائياً.</p>
-        </div>
-        <div>
-          <div class="price">باقة الإطلاق تبدأ من 1,800 ريال</div>
-          <a href="https://wa.me/__WA_TARGET__?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D9%8A." target="_blank">فعّل نظامك الآن</a>
-        </div>
-      </div>
+      __CARDS_HTML__
     </div>
   </main>
 
   <footer>
-    جميع الحقوق محفوظة © منصة نبراس &amp; وجهة • الدفع الإلكتروني متاح عبر مدى / Apple Pay / تمارا
+    جميع الحقوق محفوظة © منصة نبراس &amp; وجهة • الدفع عبر مدى / Apple Pay / تمارا
   </footer>
 
-  <a class="wa-float" href="https://wa.me/__WA_TARGET__?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B2%D8%B1%D8%AA%20%D9%85%D9%86%D8%B5%D8%A9%20%D9%86%D8%A8%D8%B1%D8%A7%D8%B3." target="_blank">تواصل عبر واتساب</a>
+  <a class="wa-float" href="https://wa.me/__WA_TARGET__?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1." target="_blank">تواصل مع نوفا</a>
 </body>
 </html>"""
-    return HTMLResponse(content=html.replace("__WA_TARGET__", wa_target))
+    rendered = html.replace("__WA_TARGET__", wa_target).replace("__STORE_URL__", store_url).replace("__CARDS_HTML__", cards_html)
+    return HTMLResponse(content=rendered)
+
+
+@app.get("/platform/{slug}", response_class=HTMLResponse)
+async def platform_detail(slug: str):
+    p = PLATFORMS.get(slug)
+    if not p:
+        raise HTTPException(status_code=404, detail="Platform not found")
+
+    wa_target = MY_PHONE if MY_PHONE else "966550298556"
+    store_url = PAYMENT_STORE_URL if PAYMENT_STORE_URL else "https://raed.sa"
+    items_li = "".join(f"<li>{item}</li>" for item in p["included"])
+
+    html = """<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__TITLE__ | منصة نبراس</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #0b1120; color: #f8fafc; line-height: 1.75; margin: 0; padding: 28px 18px 80px; }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .back { display: inline-block; color: #34d399; text-decoration: none; font-size: 14px; font-weight: bold; margin-bottom: 16px; }
+    .box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; margin-bottom: 18px; }
+    h1 { font-size: 24px; margin-bottom: 10px; }
+    h2 { font-size: 18px; color: #34d399; margin-bottom: 10px; }
+    p { color: #cbd5e1; font-size: 14px; margin-bottom: 12px; }
+    ul { padding-right: 20px; color: #e2e8f0; font-size: 14px; }
+    li { margin-bottom: 6px; }
+    .offer-box { background: #0f172a; border: 1px solid #10b981; border-radius: 10px; padding: 14px; margin: 14px 0; font-size: 14px; }
+    .form-grid { display: grid; gap: 12px; margin-top: 12px; }
+    input { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #ffffff; font-size: 14px; }
+    button { background: #10b981; color: #ffffff; border: none; padding: 12px 18px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    .status { margin-top: 10px; font-size: 14px; font-weight: bold; color: #34d399; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn-link { text-decoration: none; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: bold; background: #334155; color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">← العودة إلى المنصات الست</a>
+    <div class="box">
+      <h1>__TITLE__</h1>
+      <p>__SHORT_DESC__</p>
+      <div class="offer-box">
+        <div><strong>الباقة الأساسية:</strong> __BASIC_PRICE__</div>
+        <div><strong>الباقة المميزة:</strong> __PRO_PRICE__</div>
+      </div>
+      <h2>ما الذي يحصل عليه العميل؟</h2>
+      <ul>__ITEMS_LI__</ul>
+    </div>
+
+    <div class="box" id="demo">
+      <h2>المنتج النهائي والرابط التجريبي</h2>
+      <p>__FINAL_PRODUCT__</p>
+      <div class="actions">
+        <a class="btn-link" href="https://wa.me/__WA_TARGET__?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D8%B9%D8%AA%D9%85%D8%A7%D8%AF%20%D8%B9%D8%B1%D8%B6%20__SLUG__." target="_blank">تأكيد الطلب عبر واتساب</a>
+        <a class="btn-link" href="__STORE_URL__" target="_blank">الدفع المباشر / تمارا</a>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>استلام عرض السعر والرابط التجريبي والبطاقة فوراً على واتساب</h2>
+      <p>أدخل اسمك ورقم الواتساب لتقوم نوفا بإرسال العرض والرابط التجريبي وبطاقة الخدمة وخيارات الإغلاق مباشرة إليك.</p>
+      <form id="leadForm" class="form-grid">
+        <input type="text" id="client_name" placeholder="الاسم الكريم" required />
+        <input type="tel" id="client_phone" placeholder="رقم الواتساب (مثال: 05XXXXXXXX أو 9665XXXXXXXX)" required />
+        <button type="submit">إرسال العرض والرابط التجريبي إلى واتسابي</button>
+      </form>
+      <div class="status" id="formStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("leadForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("formStatus");
+      statusEl.textContent = "جاري إرسال العرض والرابط التجريبي...";
+      try {
+        const res = await fetch("/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("client_name").value,
+            phone: document.getElementById("client_phone").value,
+            platform: "__SLUG__"
+          })
+        });
+        const data = await res.json();
+        statusEl.textContent = data.message || "تم إرسال العرض بنجاح.";
+      } catch (err) {
+        statusEl.textContent = "تعذر الإرسال حالياً، يمكنك التواصل مباشرة عبر واتساب.";
+      }
+    });
+  </script>
+</body>
+</html>"""
+    rendered = (
+        html.replace("__TITLE__", p["title"])
+        .replace("__SHORT_DESC__", p["short_desc"])
+        .replace("__BASIC_PRICE__", p["basic_price"])
+        .replace("__PRO_PRICE__", p["pro_price"])
+        .replace("__ITEMS_LI__", items_li)
+        .replace("__FINAL_PRODUCT__", p["final_product"])
+        .replace("__WA_TARGET__", wa_target)
+        .replace("__STORE_URL__", store_url)
+        .replace("__SLUG__", slug)
+    )
+    return HTMLResponse(content=rendered)
+
+
+@app.post("/lead")
+async def create_lead(request: Request):
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+
+    client_name = str(data.get("name") or data.get("client_name") or "عميلنا الكريم").strip()
+    client_phone = str(data.get("phone") or data.get("client_phone") or "").strip()
+    platform_slug = str(data.get("platform") or data.get("service") or "wijhah").strip().lower()
+
+    if platform_slug not in PLATFORMS:
+        platform_slug = "wijhah"
+
+    chat_id = to_whatsapp_chat_id(client_phone)
+    if not chat_id:
+        return JSONResponse({"ok": False, "message": "يرجى إدخال رقم واتساب صحيح."}, status_code=400)
+
+    offer_msg = build_closing_offer_message(client_name, platform_slug)
+    wa_sent = send_whatsapp_message(chat_id, offer_msg)
+
+    STATE["leads_captured"] += 1
+    log_activity("نوفا", "lead-closing", f"{client_name} ({normalize_phone(client_phone)}) - {platform_slug}", "تم" if wa_sent else "مسجل")
+
+    forward_lead_to_n8n({
+        "event": "new_lead",
+        "name": client_name,
+        "phone": normalize_phone(client_phone),
+        "chat_id": chat_id,
+        "platform": platform_slug,
+        "offer_sent": wa_sent,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+
+    return JSONResponse({
+        "ok": True,
+        "whatsapp_sent": wa_sent,
+        "message": "تم إرسال بطاقة العرض والرابط التجريبي والأسعار إلى واتسابك بنجاح." if wa_sent else "تم تسجيل بياناتك بنجاح."
+    })
 
 
 @app.get("/health")
@@ -806,7 +1073,7 @@ async def webhook(request: Request):
     if not text:
         return JSONResponse({"status": "ignored", "reason": "non_text_or_empty"}, status_code=200)
 
-    if text.startswith(("نوفا:\n", "عبدالعزيز:\n", "✅", "⚠️", "🧾 *إيصال دفع")):
+    if text.startswith(("نوفا:\n", "عبدالعزيز:\n", "✅", "⚠️", "🧾 *إيصال دفع", "أهلاً بك يا ")):
         return JSONResponse({"status": "ignored", "reason": "bot_echo"}, status_code=200)
 
     STATE["messages_processed"] += 1
@@ -887,6 +1154,7 @@ async def dashboard(key: str = Query(default="")):
     <h2>لوحة المتابعة ({APP_VERSION})</h2>
     <div class="stats">
       <span>الرسائل: {STATE['messages_processed']}</span>
+      <span>العملاء الجدد: {STATE['leads_captured']}</span>
       <span>إيميلات: {STATE['emails_sent']}</span>
       <span>مهام GitHub: {STATE['github_issues']}</span>
       <span>ردود العملاء: {STATE['client_replies']}</span>

@@ -124,24 +124,9 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .status-msg {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 10px;
-      display: none;
-      font-size: 14px;
-    }
-    .status-ok {
-      display: block;
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid var(--primary);
-      color: #D1FAE5;
-    }
-    .status-err {
-      display: block;
-      background: rgba(239, 68, 68, 0.18);
-      border: 1px solid #EF4444;
-      color: #FECACA;
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
     }
   </style>
 </head>
@@ -170,7 +155,7 @@
             <li>شهادة إتمام إلكترونية وتحديثات دورية</li>
           </ul>
         </div>
-        <button class="select-btn" onclick="pickPackage('الباقة الشهرية المرنة - 199 ر.س/شهر')">اختر الباقة الشهرية</button>
+        <button type="button" class="select-btn" onclick="pickPackage('الباقة الشهرية المرنة - 199 ر.س/شهر')">اختر الباقة الشهرية</button>
       </div>
 
       <div class="card">
@@ -184,7 +169,7 @@
             <li>جلسة توجيهية وتطبيقية مخصصة لنشاطك</li>
           </ul>
         </div>
-        <button class="select-btn" onclick="pickPackage('باقة تمكين فرق العمل (10 مقاعد) - 1,490 ر.س')">اختر باقة الفرق</button>
+        <button type="button" class="select-btn" onclick="pickPackage('باقة تمكين فرق العمل (10 مقاعد) - 1,490 ر.س')">اختر باقة الفرق</button>
       </div>
 
       <div class="card">
@@ -198,15 +183,17 @@
             <li>أولوية الدعم والتطوير المستمر مع فريق نبراس</li>
           </ul>
         </div>
-        <button class="select-btn" onclick="pickPackage('باقة الشركات والأكاديميات المخصصة - 3,600 ر.س')">اختر باقة الشركات</button>
+        <button type="button" class="select-btn" onclick="pickPackage('باقة الشركات والأكاديميات المخصصة - 3,600 ر.س')">اختر باقة الشركات</button>
       </div>
     </section>
 
     <section class="form-box" id="register-section">
       <h2>سجّل طلبك الآن واستلم العرض ورابط التفعيل / تمارا</h2>
-      <p>أدخل بياناتك وسيتم إرسال طلبك مباشرة إلى مسار المتابعة والإغلاق (نوفا / n8n) لتأكيد التفعيل وخيار التقسيط.</p>
+      <p>أدخل بياناتك وسيتم إرسال طلبك مباشرة إلى مسار المتابعة والإغلاق لتأكيد التفعيل وخيار التقسيط.</p>
 
-      <form class="form-grid" id="nebrasForm">
+      <form class="form-grid" id="nebrasForm" action="https://skills-5fpk.onrender.com/lead" method="POST" onsubmit="handleSending()">
+        <input type="hidden" name="platform" value="أكاديمية نبراس" />
+        <input type="hidden" name="source" value="nebras_academy_page" />
         <input type="text" id="clientName" name="name" placeholder="الاسم الكامل أو اسم الجهة / الشركة" required />
         <input type="tel" id="clientPhone" name="phone" placeholder="رقم الجوال (مثال: 05XXXXXXXX)" required />
         <input type="email" id="clientEmail" name="email" placeholder="البريد الإلكتروني (اختياري)" />
@@ -222,68 +209,21 @@
         </select>
         <button type="submit" class="submit-btn" id="submitBtn">إرسال الطلب وتأكيد التفعيل الآن</button>
       </form>
-
-      <div id="statusBox" class="status-msg"></div>
     </section>
   </div>
 
   <script>
-    // ضع هنا رابط Webhook الخاص بـ n8n أو رابط /lead في سيرفر skills
-    const WEBHOOK_URL = "https://skills-5fpk.onrender.com/lead";
-
     function pickPackage(pkgValue) {
       const select = document.getElementById("clientPackage");
       select.value = pkgValue;
       document.getElementById("register-section").scrollIntoView({ behavior: "smooth" });
     }
 
-    document.getElementById("nebrasForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
+    function handleSending() {
       const btn = document.getElementById("submitBtn");
-      const box = document.getElementById("statusBox");
       btn.disabled = true;
-      btn.textContent = "جاري إرسال طلبك...";
-
-      const payload = {
-        platform: "أكاديمية نبراس",
-        platform_slug: "nebras_academy",
-        instagram: "https://www.instagram.com/nebras_academy2030",
-        name: document.getElementById("clientName").value.trim(),
-        phone: document.getElementById("clientPhone").value.trim(),
-        email: document.getElementById("clientEmail").value.trim(),
-        package: document.getElementById("clientPackage").value,
-        payment_option: document.getElementById("paymentMethod").value,
-        submitted_at: new Date().toISOString()
-      };
-
-      try {
-        const res = await fetch(WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        if (res.ok) {
-          box.className = "status-msg status-ok";
-          box.innerHTML =
-            "تم تسجيل طلبك في <strong>أكاديمية نبراس</strong> بنجاح (" +
-            payload.package +
-            " — " +
-            payload.payment_option +
-            "). تم تمرير البيانات إلى مسار المتابعة لإرسال تفاصيل التفعيل وخيار التقسيط عبر تمارا.";
-          this.reset();
-        } else {
-          throw new Error("Non-200 response");
-        }
-      } catch (err) {
-        box.className = "status-msg status-err";
-        box.textContent =
-          "تم استلام بياناتك محلياً، ولكن تعذر الوصول الفوري للخادم. تأكد من ضبط رابط WEBHOOK_URL في الكود وأن الخادم يعمل.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "إرسال الطلب وتأكيد التفعيل الآن";
-      }
-    });
+      btn.textContent = "جاري الإرسال والتوجيه (قد يستغرق 30 ثانية إذا كان الخادم في وضع السكون)...";
+    }
   </script>
 </body>
 </html>

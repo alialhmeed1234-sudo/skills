@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية نبراس | Nebras Academy</title>
+  <style>
+    :root {
+      --primary: #10B981;
+      --primary-dark: #059669;
+      --bg: #071310;
+      --card: #0E221C;
+      --border: #1E463A;
+      --text: #ECFDF5;
+      --muted: #9CA3AF;
+      --accent: #34D399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #12352A, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 24px 16px 60px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(14,34,28,0.92));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 30px; margin-bottom: 10px; color: #FFFFFF; }
+    .subtitle { color: #D1FAE5; max-width: 720px; margin: 0 auto 18px; font-size: 16px; }
+    .ig-link {
+      display: inline-block;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      border-bottom: 1px dashed var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--primary); }
+    .card h2 { font-size: 20px; margin-bottom: 8px; color: #FFFFFF; }
+    .price { font-size: 26px; font-weight: 800; color: var(--accent); margin: 10px 0 6px; }
+    .tamara {
+      background: rgba(16, 185, 129, 0.12);
+      color: #A7F3D0;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    ul { list-style: none; margin-bottom: 18px; }
+    ul li { margin-bottom: 8px; font-size: 14px; color: #D1FAE5; }
+    ul li::before { content: "✓ "; color: var(--accent); font-weight: bold; }
+    .select-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #052E16;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .select-btn:hover { background: var(--accent); }
+    .form-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .form-box h2 { margin-bottom: 6px; font-size: 22px; }
+    .form-box p { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .form-grid { display: grid; gap: 14px; }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #071310;
+      color: #FFFFFF;
+      font-size: 15px;
+    }
+    .submit-btn {
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      color: #FFFFFF;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .status-msg {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      display: none;
+      font-size: 14px;
+    }
+    .status-ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid var(--primary);
+      color: #D1FAE5;
+    }
+    .status-err {
+      display: block;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid #EF4444;
+      color: #FECACA;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="badge">NEBRAS ACADEMY • منصة التدريب والتمكين للعملاء والشركات</div>
+      <h1>أكاديمية نبراس</h1>
+      <p class="subtitle">
+        برامج تدريبية متخصصة، حقائب جاهزة واشتراكات شهرية لرفع كفاءة فرق العمل والعملاء التجاريين مع تفعيل فوري وخيارات تقسيط ميسّرة عبر تمارا.
+      </p>
+      <a class="ig-link" href="https://www.instagram.com/nebras_academy2030" target="_blank" rel="noopener">
+        تابع جديد الأكاديمية على إنستغرام: @nebras_academy2030
+      </a>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div>
+          <h2>الباقة الشهرية المرنة</h2>
+          <div class="price">199 ر.س / شهرياً</div>
+          <div class="tamara">أو قسّطها على 4 دفعات عبر <b>تمارا</b> (49.75 ر.س / دفعة)</div>
+          <ul>
+            <li>وصول مستمر للمسارات التدريبية والورش التطبيقية</li>
+            <li>قوالب وأدلة عمل جاهزة للتطبيق الفوري</li>
+            <li>شهادة إتمام إلكترونية وتحديثات دورية</li>
+          </ul>
+        </div>
+        <button class="select-btn" onclick="pickPackage('الباقة الشهرية المرنة - 199 ر.س/شهر')">اختر الباقة الشهرية</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>باقة تمكين فرق العمل (10 مقاعد)</h2>
+          <div class="price">1,490 ر.س</div>
+          <div class="tamara">أو قسّطها عبر <b>تمارا</b> (372.50 ر.س × 4 دفعات)</div>
+          <ul>
+            <li>تأهيل 10 أعضاء من فريقك أو عملائك التجاريين</li>
+            <li>متابعة الأداء ومؤشرات الإنجاز عبر نبراس</li>
+            <li>جلسة توجيهية وتطبيقية مخصصة لنشاطك</li>
+          </ul>
+        </div>
+        <button class="select-btn" onclick="pickPackage('باقة تمكين فرق العمل (10 مقاعد) - 1,490 ر.س')">اختر باقة الفرق</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>باقة الشركات والأكاديميات المخصصة</h2>
+          <div class="price">3,600 ر.س</div>
+          <div class="tamara">أو قسّطها عبر <b>تمارا</b> (900 ر.س × 4 دفعات)</div>
+          <ul>
+            <li>تصميم مسار تدريبي متكامل حسب احتياج الجهة</li>
+            <li>إطلاق سريع وربط آلي لمتابعة التسجيل والنتائج</li>
+            <li>أولوية الدعم والتطوير المستمر مع فريق نبراس</li>
+          </ul>
+        </div>
+        <button class="select-btn" onclick="pickPackage('باقة الشركات والأكاديميات المخصصة - 3,600 ر.س')">اختر باقة الشركات</button>
+      </div>
+    </section>
+
+    <section class="form-box" id="register-section">
+      <h2>سجّل طلبك الآن واستلم العرض ورابط التفعيل / تمارا</h2>
+      <p>أدخل بياناتك وسيتم إرسال طلبك مباشرة إلى مسار المتابعة والإغلاق (نوفا / n8n) لتأكيد التفعيل وخيار التقسيط.</p>
+
+      <form class="form-grid" id="nebrasForm">
+        <input type="text" id="clientName" name="name" placeholder="الاسم الكامل أو اسم الجهة / الشركة" required />
+        <input type="tel" id="clientPhone" name="phone" placeholder="رقم الجوال (مثال: 05XXXXXXXX)" required />
+        <input type="email" id="clientEmail" name="email" placeholder="البريد الإلكتروني (اختياري)" />
+        <select id="clientPackage" name="package" required>
+          <option value="الباقة الشهرية المرنة - 199 ر.س/شهر">الباقة الشهرية المرنة — 199 ر.س / شهرياً</option>
+          <option value="باقة تمكين فرق العمل (10 مقاعد) - 1,490 ر.س">باقة تمكين فرق العمل (10 مقاعد) — 1,490 ر.س</option>
+          <option value="باقة الشركات والأكاديميات المخصصة - 3,600 ر.س">باقة الشركات والأكاديميات المخصصة — 3,600 ر.س</option>
+        </select>
+        <select id="paymentMethod" name="payment_option">
+          <option value="تمارا (4 دفعات ميسرة)">التقسيط عبر تمارا (4 دفعات)</option>
+          <option value="دفع فوري / تحويل">دفع فوري / تحويل</option>
+          <option value="طلب عرض سعر رسمي للجهة">طلب عرض سعر رسمي للجهة</option>
+        </select>
+        <button type="submit" class="submit-btn" id="submitBtn">إرسال الطلب وتأكيد التفعيل الآن</button>
+      </form>
+
+      <div id="statusBox" class="status-msg"></div>
+    </section>
+  </div>
+
+  <script>
+    // ضع هنا رابط Webhook الخاص بـ n8n أو رابط /lead في سيرفر skills
+    const WEBHOOK_URL = "https://skills-5fpk.onrender.com/lead";
+
+    function pickPackage(pkgValue) {
+      const select = document.getElementById("clientPackage");
+      select.value = pkgValue;
+      document.getElementById("register-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("nebrasForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const box = document.getElementById("statusBox");
+      btn.disabled = true;
+      btn.textContent = "جاري إرسال طلبك...";
+
+      const payload = {
+        platform: "أكاديمية نبراس",
+        platform_slug: "nebras_academy",
+        instagram: "https://www.instagram.com/nebras_academy2030",
+        name: document.getElementById("clientName").value.trim(),
+        phone: document.getElementById("clientPhone").value.trim(),
+        email: document.getElementById("clientEmail").value.trim(),
+        package: document.getElementById("clientPackage").value,
+        payment_option: document.getElementById("paymentMethod").value,
+        submitted_at: new Date().toISOString()
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          box.className = "status-msg status-ok";
+          box.innerHTML =
+            "تم تسجيل طلبك في <strong>أكاديمية نبراس</strong> بنجاح (" +
+            payload.package +
+            " — " +
+            payload.payment_option +
+            "). تم تمرير البيانات إلى مسار المتابعة لإرسال تفاصيل التفعيل وخيار التقسيط عبر تمارا.";
+          this.reset();
+        } else {
+          throw new Error("Non-200 response");
+        }
+      } catch (err) {
+        box.className = "status-msg status-err";
+        box.textContent =
+          "تم استلام بياناتك محلياً، ولكن تعذر الوصول الفوري للخادم. تأكد من ضبط رابط WEBHOOK_URL في الكود وأن الخادم يعمل.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "إرسال الطلب وتأكيد التفعيل الآن";
+      }
+    });
+  </script>
+</body>
+</html>

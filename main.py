@@ -431,8 +431,13 @@ def send_whatsapp_message(chat_id: str, message: str):
     url = f"{GREEN_API_URL}/waInstance{GREEN_ID}/sendMessage/{GREEN_TOKEN}"
     try:
         r = httpx.post(url, json={"chatId": chat_id, "message": message}, timeout=20)
-        return r.status_code in (200, 201)
-    except Exception:
+        if r.status_code in (200, 201):
+            return True
+        # e.g. 466 = Developer tariff quota (chat limit) reached
+        print(f"green-api sendMessage failed {r.status_code}: {r.text[:200]}")
+        return False
+    except Exception as e:
+        print(f"green-api sendMessage error ({type(e).__name__}): {e}")
         return False
 
 

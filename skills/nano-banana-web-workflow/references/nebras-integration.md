@@ -40,22 +40,27 @@ Image generation is billed per use on the Nebras Gemini key; price it into the p
 
 ## 3. For the agents (Nova and the team)
 
+Roles (confirmed by Ali, 2026-12-11):
+
+| Agent | Role in this workflow |
+| ----- | --------------------- |
+| نوفا (Nova) | Collects the client's design brief in `customer_onboarding` mode and hands it to Sadan. In `executive_assistant` mode Ali can ask Nova for assets or a page directly. |
+| سدن (Sadan) | Owns design, visual identity, and image/visual generation for clients. Turns the brief into the asset list and the build request. |
+| عبدالعزيز (Abdulaziz) | Quality gate: checks platform brand compliance (tokens, RTL, no other brands' logos, transparency check, Playwright screenshots) before final delivery. Nothing reaches the client without his pass. |
+
 The n8n agents cannot call Claude Code's MCP servers directly. Two ways to connect them:
 
-**A. Brief in, site out (recommended to start).** In `customer_onboarding` mode Nova collects
-the brief above from the client. The agent that owns design work writes it as
-`briefs/<client>-<date>.md` into the AgentSandbox through the local runner
-(`write_file`). Claude Code, opened in that folder with this skill, `nebras-brand`,
-`mcp-image` and `playwright` connected, builds from the brief and writes the screenshots back
-next to it for review before anything reaches the client.
+**A. Brief in, site out (recommended to start).** Nova collects the brief above. Sadan writes it
+as `briefs/<client>-<date>.md` into the AgentSandbox through the local runner (`write_file`).
+Claude Code, opened in that folder with this skill, `nebras-brand`, `mcp-image` and
+`playwright` connected, builds from the brief and writes the assets and screenshots back next
+to it. Abdulaziz reviews them against `nebras-brand` and returns pass / fix notes; Ali signs
+off before anything reaches the client.
 
 **B. Images straight from n8n.** For social posts or quick visuals, an n8n HTTP Request node can
-call the Gemini image API directly, with the key stored in n8n credentials (never in a workflow
-JSON that is exported or committed). Run the result through the same transparency and brand
-checks before it is posted.
-
-Which agent owns design and client visuals is not decided yet; record it here once Ali
-confirms. In `executive_assistant` mode Ali can ask Nova for assets or a page directly.
+call the Gemini image API directly (Sadan's flow), reusing the Gemini key already stored in
+n8n / Render as `GEMINI_API_KEY` or `GOOGLE_API_KEY` (never in a workflow JSON that is exported
+or committed). Abdulaziz runs the same transparency and brand checks before it is posted.
 
 Guardrails for every agent: no patient data or faces in prompts, no other brands' logos, no
 API keys in messages or files, and a human review before anything goes to a client.

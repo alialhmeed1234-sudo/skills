@@ -25,7 +25,10 @@ APP_VERSION = "v8.0-six-platforms-closing"
 STARTED_AT = datetime.now(timezone.utc)
 
 # ================= متغيرات البيئة =================
-MY_PHONE = re.sub(r"\D+", "", os.getenv("MY_PHONE", ""))
+# رقم المالك: MY_PHONE، أو أول رقم في ADMIN_NUMBERS (مثل 9665XXXXXXXX@c.us) إن لم يُضبط MY_PHONE
+MY_PHONE = re.sub(r"\D+", "", os.getenv("MY_PHONE", "")) or re.sub(
+    r"\D+", "", (os.getenv("ADMIN_NUMBERS", "").split(",") or [""])[0]
+)
 GREEN_ID = os.getenv("GREEN_ID", "").strip()
 GREEN_TOKEN = os.getenv("GREEN_TOKEN", "").strip()
 GREEN_API_URL = os.getenv("GREEN_API_URL", "https://api.green-api.com").rstrip("/")
@@ -541,9 +544,15 @@ def parse_receipt_command(text: str):
 
 
 # ================= تمرير الرسائل واستلام رد نوفا من n8n =================
-def ask_n8n_nova(chat_id: str, sender_phone: str, text: str, role: str, message_id: str = "") -> str:
+def ask_n8n_nova(chat_id: str, sender_phone: str, text: str, role: str, message_id: str = "") -> str | None:
+    """Ask Nova in n8n.
+
+    Returns the reply text, "" when n8n answered but chose not to reply
+    (e.g. {"reply": "", "ignored": true} for family/friends), or None when
+    n8n is not configured or unreachable (caller may then use its fallback).
+    """
     if not N8N_WEBHOOK_URL:
-        return ""
+        return None
     payload = {
         "channel": "whatsapp",
         "role": role,
@@ -569,10 +578,11 @@ def ask_n8n_nova(chat_id: str, sender_phone: str, text: str, role: str, message_
                     or data.get("message")
                     or ""
                 ).strip()
+            return ""
         print(f"n8n webhook status {r.status_code}: {r.text[:180]}")
     except Exception as e:
         print(f"n8n webhook error ({type(e).__name__}): {e}")
-    return ""
+    return None
 
 
 # ================= معالجة الرسائل =================
@@ -1097,6 +1107,10 @@ async def webhook(request: Request):
             STATE["client_replies"] += 1
             log_activity("نوفا", "n8n-client", text, "تم")
             reply_text = "" if N8N_HANDLES_CLIENT_REPLY else n8n_reply
+        elif n8n_reply == "":
+            # n8n answered with an empty reply: the sender is not a lead
+            # (family/friends) so stay silent instead of the fallback offer.
+            return JSONResponse({"status": "ignored", "reason": "n8n_ignored"}, status_code=200)
         else:
             reply_text = "" if N8N_HANDLES_CLIENT_REPLY else handle_client_message(chat_id, text)
 

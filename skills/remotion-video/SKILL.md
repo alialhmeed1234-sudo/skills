@@ -24,11 +24,21 @@ Then use `/remotion-best-practices` (umbrella), `/remotion-create`, `/remotion-m
 
 New project: `npx create-video@latest --skills`.
 
-## 2. License check (mandatory before commercial use)
+## 2. ⚠️ License notice (تنبيه الترخيص) — read before every project
 
-Remotion is not MIT-licensed. It is free for individuals and small teams, but companies above
-Remotion's size threshold need a paid Company License. Read https://www.remotion.dev/docs/license
-and confirm Nebras's license status with the owner before rendering videos for clients or ads.
+Remotion is **not** open-source/MIT software.
+
+- **Free:** individual use, and internal demos or prototypes.
+- **Requires a paid Remotion Company License:** commercial use by a company of **more than 3
+  people**, or **any paid service delivered to clients** (client videos, ads, paid courses
+  produced with Remotion).
+
+> **تنبيه:** الاستخدام التجاري للشركات (أكثر من 3 أفراد أو لتقديم خدمات مدفوعة للعملاء) يتطلب
+> ترخيص Remotion Company License، بينما النماذج التجريبية الداخلية والاستخدام الفردي مجاني.
+
+Before rendering anything for a client or a paid campaign, confirm with the owner that a
+Company License is active. If it is not, stop and say so. Terms:
+https://www.remotion.dev/docs/license
 
 ## 3. Nebras conventions
 

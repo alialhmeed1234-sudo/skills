@@ -1,11 +1,11 @@
-# Payments: Tamara and "Raed"
+# Payments: Tamara, local payments, and the Raed channel
 
 All providers sit behind one interface so a sub-platform can switch provider without UI changes.
 
 ```ts
 // Shared contract for every payment provider (FastAPI mirrors this as a Pydantic model).
 export interface PaymentProvider {
-  id: 'tamara' | 'raed' | string;
+  id: 'tamara' | 'local' | string; // 'local' = approved Saudi digital payments
   isEligible(amount: number, currency: 'SAR' | string): Promise<boolean>;
   createCheckout(order: CheckoutOrder): Promise<{ checkoutUrl: string; providerOrderId: string }>;
   handleWebhook(payload: unknown, signature: string): Promise<PaymentEvent>;
@@ -28,16 +28,18 @@ export interface PaymentProvider {
 - UI: show the Tamara badge and split-payment text in the active locale (ar/en). Spanish
   surfaces generally fall outside Tamara's markets: hide the option there unless confirmed.
 
-## "رائد" (Raed) — UNCONFIRMED
+## "رائد" (Raed) — sales channel, not a gateway
 
-The owner listed "رائد" as a payment option, but which provider or product this is has not been
-confirmed. Until it is:
+Confirmed by the owner on 2026-12-11: Raed is the Saudi freelance and digital-services platform.
+Nebras uses it as a **registration and service-ordering channel**.
 
-- Implement only a stub `RaedProvider` that returns `isEligible() === false` and throws
-  `NotImplemented` from the other methods.
-- Mention the stub in every PR or reply that touches checkout so the owner can confirm the
-  provider.
-- Do not guess API endpoints or copy another provider's API into this adapter.
+- Model it as an order source (`order.channel = 'raed'`), not as a `PaymentProvider`.
+- Orders from Raed (or any channel) are paid with the same payment buttons, which route to the
+  approved gateways: Tamara and local digital payments.
+- Keep channel attribution so revenue per channel (website, Instagram, WhatsApp, Raed) can be
+  reported.
+- If Raed's own terms require payment to stay inside Raed for orders placed there, follow those
+  terms and record the order as externally paid. Check this with the owner before launch.
 
 ## Subscriptions
 

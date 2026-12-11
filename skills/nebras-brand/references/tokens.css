@@ -1,0 +1,111 @@
+/* Nebras ecosystem design tokens. Generated from tokens.json; keep both files in sync.
+ * Usage: <html data-platform="academy" lang="ar" dir="rtl">
+ * Status per palette: CONFIRMED by the owner, IN-USE-UNCONFIRMED, or PLACEHOLDER. */
+
+:root {
+  --nb-font-arabic: "IBM Plex Sans Arabic", "Tajawal", "Segoe UI", Tahoma, sans-serif;
+  --nb-font-latin: "Inter", "Segoe UI", system-ui, sans-serif;
+  --nb-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --nb-radius-sm: 6px;
+  --nb-radius-md: 12px;
+  --nb-radius-lg: 20px;
+  --nb-space-1: 4px;
+  --nb-space-2: 8px;
+  --nb-space-3: 12px;
+  --nb-space-4: 16px;
+  --nb-space-6: 24px;
+  --nb-space-8: 32px;
+  --nb-space-12: 48px;
+  --nb-success: #16A34A;
+  --nb-warning: #D97706;
+  --nb-danger: #DC2626;
+  --nb-info: #2563EB;
+}
+
+:root:lang(ar) { font-family: var(--nb-font-arabic); }
+:root:not(:lang(ar)) { font-family: var(--nb-font-latin); }
+
+/* منظومة نبراس — status: PLACEHOLDER */
+:root,
+[data-platform="core"] {
+  --nb-primary: #60A5FA;
+  --nb-primary-dark: #3B82F6;
+  --nb-on-primary: #0B1220;
+  --nb-secondary: #93C5FD;
+  --nb-accent: #F59E0B;
+  --nb-bg: #0B1220;
+  --nb-surface: #111A2E;
+  --nb-border: #24324F;
+  --nb-text: #F1F5F9;
+  --nb-muted: #94A3B8;
+}
+
+/* أكاديمية نبراس — status: IN-USE-UNCONFIRMED */
+[data-platform="academy"] {
+  --nb-primary: #10B981;
+  --nb-primary-dark: #059669;
+  --nb-on-primary: #071310;
+  --nb-secondary: #34D399;
+  --nb-accent: #34D399;
+  --nb-bg: #071310;
+  --nb-surface: #0E221C;
+  --nb-border: #1E463A;
+  --nb-text: #ECFDF5;
+  --nb-muted: #9CA3AF;
+}
+
+/* Play Forge — status: CONFIRMED */
+[data-platform="playforge"] {
+  --nb-primary: #06B6D4;
+  --nb-primary-dark: #0891B2;
+  --nb-on-primary: #0F172A;
+  --nb-secondary: #8B5CF6;
+  --nb-accent: #8B5CF6;
+  --nb-bg: #0F172A;
+  --nb-surface: #1E293B;
+  --nb-border: #334155;
+  --nb-text: #F1F5F9;
+  --nb-muted: #94A3B8;
+}
+
+/* نخلة تك — status: CONFIRMED */
+[data-platform="nakhla"] {
+  --nb-primary: #14532D;
+  --nb-primary-dark: #052E16;
+  --nb-on-primary: #FFFFFF;
+  --nb-secondary: #22C55E;
+  --nb-accent: #D97706;
+  --nb-bg: #F7FAF5;
+  --nb-surface: #FFFFFF;
+  --nb-border: #D9E5D6;
+  --nb-text: #1C2B1F;
+  --nb-muted: #5B6B5E;
+}
+
+/* وجهة — status: CONFIRMED */
+[data-platform="wujha"] {
+  --nb-primary: #0369A1;
+  --nb-primary-dark: #075985;
+  --nb-on-primary: #FFFFFF;
+  --nb-secondary: #0EA5E9;
+  --nb-accent: #F59E0B;
+  --nb-bg: #F8FAFC;
+  --nb-surface: #FFFFFF;
+  --nb-border: #CBD5E1;
+  --nb-text: #0F172A;
+  --nb-muted: #64748B;
+}
+
+/* Nebras RCM — status: CONFIRMED */
+[data-platform="rcm"] {
+  --nb-primary: #1E3A8A;
+  --nb-primary-dark: #172554;
+  --nb-on-primary: #FFFFFF;
+  --nb-secondary: #2563EB;
+  --nb-accent: #10B981;
+  --nb-bg: #FFFFFF;
+  --nb-surface: #F8FAFC;
+  --nb-border: #E2E8F0;
+  --nb-text: #0F172A;
+  --nb-muted: #475569;
+}

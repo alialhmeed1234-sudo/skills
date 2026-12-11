@@ -84,3 +84,6 @@ Read `references/payments.md` before touching checkout. Summary:
 - `impeccable` / `ui-ux-pro-max`: use for design quality, but this skill's tokens and RTL rules win
   over any palette or font they suggest.
 - `remotion-video`: pass `tokens.json` values into compositions so videos match the platform.
+- `frontend-design`: same rule as `impeccable`; it sets the visual direction, the tokens here win.
+- `nano-banana-web-workflow`: AI-generated visuals (mcp-image) → site → Playwright tests. Put this
+  platform's hex colors into every image prompt, not only into CSS.

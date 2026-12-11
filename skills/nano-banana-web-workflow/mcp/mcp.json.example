@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "mcp-image": {
+      "command": "npx",
+      "args": ["-y", "mcp-image"],
+      "env": {
+        "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+        "IMAGE_OUTPUT_DIR": "${IMAGE_OUTPUT_DIR}",
+        "IMAGE_QUALITY": "${IMAGE_QUALITY:-balanced}"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--output-dir", "${PLAYWRIGHT_OUTPUT_DIR:-artifacts/playwright}"]
+    }
+  }
+}

@@ -7,7 +7,9 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 import httpx
-from fastapi import FastAPI, Request, Query, HTTPException
+from fastapi import FastAPI, Request, Query, HTTPException, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 from fastapi.responses import HTMLResponse, JSONResponse
 
 try:
@@ -61,6 +63,11 @@ SENDER_NAME = os.getenv("SENDER_NAME", "منصة وجهة - نبراس").strip()
 OWNER_EMAIL = os.getenv("OWNER_EMAIL", "").strip()
 
 DASHBOARD_KEY = os.getenv("DASHBOARD_KEY", "").strip()
+
+# Origins allowed to call /api/leads from the browser (comma-separated), e.g. the nebras-web static site.
+CORS_ORIGINS = [o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "https://nebras-web.onrender.com").split(",") if o.strip()]
+# Send Ali a short WhatsApp note for every website lead (true/false).
+LEAD_NOTIFY_OWNER = os.getenv("LEAD_NOTIFY_OWNER", "true").strip().lower() == "true"
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
@@ -707,6 +714,15 @@ def handle_client_message(chat_id: str, text: str) -> str:
 # ================= تطبيق FastAPI =================
 app = FastAPI(title="Wجهة / Nebras Platform & WhatsApp Bot", version=APP_VERSION)
 
+# Only the website origins in CORS_ORIGINS may post leads from a browser; no cookies are used.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_methods=["POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
+    allow_credentials=False,
+)
+
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
@@ -997,6 +1013,108 @@ async def create_lead(request: Request):
         "whatsapp_sent": wa_sent,
         "message": "تم إرسال بطاقة العرض والرابط التجريبي والأسعار إلى واتسابك بنجاح." if wa_sent else "تم تسجيل بياناتك بنجاح."
     })
+
+
+# ================= طلبات موقع nebras-web (واجهة الخدمات الشاملة) =================
+# Platform keys follow skills/nebras-brand (data-platform tokens).
+WEB_PLATFORMS = {
+    "academy": "أكاديمية نبراس",
+    "playforge": "Play Forge",
+    "nakhla": "نخلة تك",
+    "wujha": "وجهة",
+    "rcm": "Nebras RCM",
+}
+BUDGET_LABELS = {"b0": "لم تُحدد", "b1": "أقل من 10,000 ريال", "b2": "10,000 – 50,000 ريال", "b3": "أكثر من 50,000 ريال"}
+LEAD_RATE = {}  # ip -> [timestamps]; simple in-memory limiter (per instance)
+LEAD_RATE_MAX, LEAD_RATE_WINDOW = 5, 600
+
+
+class LeadContact(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    company: str = Field(min_length=1, max_length=160)
+    phone: str = Field(min_length=9, max_length=20)
+    email: str | None = Field(default=None, max_length=160)
+
+
+class WebLead(BaseModel):
+    source: str = Field(default="website", max_length=30)
+    channel_pref: str = Field(default="whatsapp", max_length=20)
+    locale: str = Field(default="ar", max_length=5)
+    platform: str = Field(max_length=20)
+    service: str | None = Field(default=None, max_length=120)
+    budget: str | None = Field(default=None, max_length=10)
+    contact: LeadContact
+    brief: str = Field(min_length=1, max_length=3000)
+    website: str | None = Field(default=None, max_length=200)  # honeypot: humans leave it empty
+
+
+def lead_rate_limited(ip: str) -> bool:
+    now = time.time()
+    hits = [t for t in LEAD_RATE.get(ip, []) if now - t < LEAD_RATE_WINDOW]
+    limited = len(hits) >= LEAD_RATE_MAX
+    if not limited:
+        hits.append(now)
+    LEAD_RATE[ip] = hits
+    return limited
+
+
+def build_web_lead_brief(lead: WebLead, lead_id: str) -> str:
+    """Brief text handed to Nova (customer_onboarding). Contains platform keywords so the n8n router accepts it."""
+    c = lead.contact
+    return (
+        f"طلب خدمة جديد من موقع منظومة نبراس ({lead_id})\n"
+        f"المنصة: {WEB_PLATFORMS[lead.platform]}\n"
+        f"الخدمة: {lead.service or 'غير محددة'}\n"
+        f"المنشأة: {c.company}\n"
+        f"الاسم: {c.name}\n"
+        f"البريد: {c.email or '-'}\n"
+        f"الميزانية: {BUDGET_LABELS.get(lead.budget or '', 'لم تُحدد')}\n"
+        f"وسيلة التواصل المفضلة: {lead.channel_pref}\n"
+        f"اللغة: {lead.locale}\n"
+        f"التفاصيل: {lead.brief}"
+    )
+
+
+def process_web_lead(lead: WebLead, lead_id: str, chat_id: str):
+    """Runs after the HTTP response: Nova drafts the first reply, then we deliver it on WhatsApp."""
+    brief = build_web_lead_brief(lead, lead_id)
+    reply = ask_n8n_nova(chat_id, chat_id, brief, role="client", message_id=lead_id)
+    if reply is None:  # n8n not configured or unreachable: send a plain acknowledgement
+        reply = (
+            f"أهلاً {lead.contact.name}، وصلنا طلبك لدى {WEB_PLATFORMS[lead.platform]} (رقم {lead_id}). "
+            "سيتواصل معك فريق نبراس قريباً لتأكيد التفاصيل."
+            if lead.locale == "ar" else
+            f"Hola {lead.contact.name}, recibimos su solicitud para {WEB_PLATFORMS[lead.platform]} ({lead_id}). "
+            "El equipo de Nebras le contactará pronto."
+        )
+    wa_sent = False
+    if reply and lead.channel_pref == "whatsapp":
+        wa_sent = send_whatsapp_message(chat_id, reply)
+    if LEAD_NOTIFY_OWNER and MY_PHONE:
+        send_whatsapp_message(f"{MY_PHONE}@c.us", f"🔔 {brief}\n\nرد نوفا أُرسل للعميل: {'نعم' if wa_sent else 'لا'}")
+    log_activity("نوفا", "website-lead", f"{lead_id} {lead.contact.company} - {lead.platform}", "تم" if wa_sent else "مسجل")
+
+
+@app.post("/api/leads")
+async def create_web_lead(lead: WebLead, request: Request, background: BackgroundTasks):
+    if lead.website:  # bot filled the hidden field: pretend success, do nothing
+        return {"ok": True, "lead_id": f"WEB-{int(time.time())}"}
+    ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+          or (request.client.host if request.client else "unknown"))
+    if lead_rate_limited(ip):
+        return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429)
+    if lead.platform not in WEB_PLATFORMS:
+        return JSONResponse({"ok": False, "error": "unknown_platform"}, status_code=422)
+    if lead.contact.email and not EMAIL_RE.match(lead.contact.email.strip()):
+        return JSONResponse({"ok": False, "error": "invalid_email"}, status_code=422)
+    chat_id = to_whatsapp_chat_id(lead.contact.phone)
+    if not re.fullmatch(r"\d{9,15}@c\.us", chat_id):
+        return JSONResponse({"ok": False, "error": "invalid_phone"}, status_code=422)
+
+    lead_id = f"WEB-{datetime.now(timezone.utc).strftime('%y%m%d%H%M%S')}-{normalize_phone(chat_id)[-4:]}"
+    STATE["leads_captured"] += 1
+    background.add_task(process_web_lead, lead, lead_id, chat_id)
+    return {"ok": True, "lead_id": lead_id}
 
 
 @app.get("/health")

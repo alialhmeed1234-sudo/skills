@@ -1199,7 +1199,8 @@ async def nova_send_guide(body: NovaGuide, request: Request):
     # Same shared secret as /api/nova/send (n8n sends it in the X-Nova-Token header).
     if not NOVA_SEND_TOKEN:
         return JSONResponse({"ok": False, "error": "disabled"}, status_code=503)
-    if not hmac.compare_digest(request.headers.get("x-nova-token", ""), NOVA_SEND_TOKEN):
+    # bytes comparison: a non-ASCII header gives 401 instead of a TypeError/500
+    if not hmac.compare_digest(request.headers.get("x-nova-token", "").encode(), NOVA_SEND_TOKEN.encode()):
         return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
     if not re.fullmatch(r"\d{9,15}@c\.us", body.chat_id):
         return JSONResponse({"ok": False, "error": "invalid_chat_id"}, status_code=422)

@@ -37,13 +37,13 @@ Goal: lead | Audience: أصحاب المشاريع الصغيرة | CTA: اكت�
 
 Hook options:
 1. "عميلك سألك الساعة 11 بالليل… ومتى رديت؟"
-2. "3 رسائل جاهزة توفر عليك ساعة يومياً"
+2. "3 رسائل جاهزة ترتّب واتساب مشروعك"
 3. "واتساب مشروعك يشتغل وأنت نايم؟"
 
 | # | Time | Shot / visual | On-screen text | Voice-over | Sound | Color token |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 0–3 | Close-up phone, message arrives 11:04 PM | عميلك سألك الساعة 11 بالليل | عميلك سألك الساعة 11 بالليل… | notification | primary bg |
-| 2 | 3–9 | Reply arrives next morning, chat shows "شكراً، اشتريت من غيركم" | الرد وصل الصبح 😬 | ورديت عليه الصبح؟ غالباً راح لغيرك | soft "oops" | surface |
+| 2 | 3–9 | Reply arrives next morning, chat shows "شكراً، اشتريت من غيركم" (acted scene, label "تمثيل") | الرد وصل الصبح 😬 | ورديت عليه الصبح؟ غالباً راح لغيرك | soft "oops" | surface |
 | 3 | 9–20 | Screen recording: welcome message + quick replies + Nova answers price question | رد فوري · ردود جاهزة · تسجيل الطلب | رسالة ترحيب، وردود جاهزة، ومساعد يرد على الأسعار ويسجل الطلب | light beat | accent highlights |
 | 4 | 20–26 | Guide cover (PDF) on phone | دليل مجاني: 7 خطوات | جمعنا لك الخطوات في دليل مجاني | — | primary |
 | 5 | 26–30 | Logo card + WhatsApp number | اكتب "دليل" على واتساب | اكتب كلمة دليل على واتساب ويوصلك فوراً | logo sting | primary + accent |

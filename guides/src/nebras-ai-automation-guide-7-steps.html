@@ -15,7 +15,8 @@
 :root{
   --nb-primary:#0F4C5C; --nb-primary-dark:#0A3640; --nb-accent:#F4B740;
   --nb-secondary:#CFE2E6; --nb-surface:#F7F9FA; --nb-border:#E5E7EB;
-  --nb-text:#111827; --nb-muted:#4B5563; --nb-warn:#D97706;
+  --nb-text:#111827; --nb-muted:#4B5563;
+  /* note box: tints of shared.semantic.warning (#D97706) */ --nb-note-bg:#FFF8EB; --nb-note-border:#F5D9A8; --nb-note-text:#92400E;
 }
 @page{size:A4;margin:0}
 *{box-sizing:border-box}
@@ -62,8 +63,8 @@ li{margin-bottom:1.2mm}
 .check{list-style:none;padding:0}
 .check li{position:relative;padding-inline-start:7mm}
 .check li::before{content:"";position:absolute;inset-inline-start:0;top:2.2mm;width:3.6mm;height:3.6mm;border:1.6px solid var(--nb-primary);border-radius:3px}
-.warn{border:1px solid #F5D9A8;background:#FFF8EB;border-radius:10px;padding:3mm 4.5mm;margin-top:3mm}
-.warn b{color:#92400E}
+.warn{border:1px solid var(--nb-note-border);background:var(--nb-note-bg);border-radius:10px;padding:3mm 4.5mm;margin-top:3mm}
+.warn b{color:var(--nb-note-text)}
 .example{background:var(--nb-surface);border-radius:10px;padding:3mm 4.5mm;margin-top:3mm;font-size:10.4pt}
 .example .msg{background:#fff;border:1px solid var(--nb-border);border-radius:10px 10px 2px 10px;padding:2mm 3.5mm;margin:1.5mm 0;max-width:150mm}
 table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:2mm}
@@ -115,7 +116,7 @@ tr:nth-child(even) td{background:var(--nb-surface)}
 <!-- ============ 2. INTRO + TOC ============ -->
 <section class="page">
   <h2>قبل أن تبدأ</h2>
-  <p class="lead">هذا الدليل لا يعدك بأرقام سحرية. الذكاء الاصطناعي أداة توفر وقتك وتمنع ضياع العملاء، لكن النتيجة تعتمد على جودة منتجك وعرضك وصدق تعاملك. ما ستجده هنا خطوات جرّبناها في مشاريع صغيرة، مرتبة بحيث تبدأ بها هذا الأسبوع.</p>
+  <p class="lead">هذا الدليل لا يعدك بأرقام سحرية. الذكاء الاصطناعي أداة توفر وقتك وتمنع ضياع العملاء، لكن النتيجة تعتمد على جودة منتجك وعرضك وصدق تعاملك. ما ستجده هنا خطوات عملية مرتبة بحيث تبدأ بها هذا الأسبوع.</p>
 
   <h3>لمن هذا الدليل؟</h3>
   <ul>
@@ -157,7 +158,7 @@ tr:nth-child(even) td{background:var(--nb-surface)}
   </ol>
 
   <div class="example">
-    <b>مثال:</b> متجر عطور صغير وجد أن معظم المحادثات التي لم تتحول لشراء كانت تسأل "كم السعر؟ وهل التوصيل للدمام؟" مساءً، والرد يأتي صباح اليوم التالي. الحل لم يكن إعلاناً جديداً، بل رداً فورياً جاهزاً على هذين السؤالين.
+    <b>مثال توضيحي:</b> تخيّل متجر عطور صغيراً يكتشف أن معظم المحادثات التي لم تتحول لشراء كانت تسأل "كم السعر؟ وهل التوصيل للدمام؟" مساءً، والرد يأتي صباح اليوم التالي. الحل هنا ليس إعلاناً جديداً، بل رد فورياً جاهزاً على هذين السؤالين.
   </div>
 
   <h3>قائمة المهام</h3>
@@ -199,7 +200,7 @@ tr:nth-child(even) td{background:var(--nb-surface)}
 
   <div class="example">
     <b>رسالة ترحيب مقترحة:</b>
-    <div class="msg">أهلاً بك في [اسم مشروعك] 👋 كيف نخدمك؟ اكتب رقم طلبك: 1) الأسعار والباقات 2) طلب جديد 3) متابعة طلب سابق. نرد عادة خلال [المدة] من 9 صباحاً إلى 10 مساءً.</div>
+    <div class="msg">أهلاً بك في [اسم مشروعك] 👋 كيف نخدمك؟ اكتب رقم الخيار: 1) الأسعار والباقات 2) طلب جديد 3) متابعة طلب سابق. نرد عادة خلال [المدة] من 9 صباحاً إلى 10 مساءً.</div>
   </div>
 
   <h3>قائمة المهام</h3>
@@ -257,7 +258,7 @@ tr:nth-child(even) td{background:var(--nb-surface)}
     <tr><td>التاريخ</td><td><span class="ltr">2026-12-12</span></td><td>لتعرف عمر كل فرصة.</td></tr>
     <tr><td>الاسم</td><td>أبو خالد</td><td>للتخاطب الشخصي.</td></tr>
     <tr><td>القناة</td><td>واتساب / إنستغرام / الموقع</td><td>لتعرف أي قناة تجلب مشترين.</td></tr>
-    <tr><td>الاهتمام</td><td>باقة النمو</td><td>لتقترح العرض المناسب.</td></tr>
+    <tr><td>الاهتمام</td><td>[اسم الباقة]</td><td>لتقترح العرض المناسب.</td></tr>
     <tr><td>المرحلة</td><td>سأل · عرض سعر · بانتظار الدفع · مكتمل · غير مهتم</td><td>لترى أين يتكدس العملاء.</td></tr>
     <tr><td>آخر تواصل</td><td><span class="ltr">2026-12-12 21:40</span></td><td>لقاعدة المتابعة في الخطوة 5.</td></tr>
     <tr><td>عدد المتابعات</td><td>0 / 1 / 2</td><td>كي لا تتجاوز الحد.</td></tr>
@@ -285,7 +286,7 @@ tr:nth-child(even) td{background:var(--nb-surface)}
   <table>
     <tr><th style="width:26%">التوقيت</th><th>ماذا ترسل</th></tr>
     <tr><td>بعد 24 ساعة من آخر رسالة للعميل</td><td>متابعة أولى قصيرة تضيف قيمة: إجابة عن سؤال لم يُطرح، أو مثال عمل، أو تذكير بالعرض.</td></tr>
-    <tr><td>بعد 72 ساعة</td><td>متابعة ثانية وأخيرة، تترك الباب مفتوحاً بلطف.</td></tr>
+    <tr><td>بعد 72 ساعة من آخر رسالة للعميل</td><td>متابعة ثانية وأخيرة، تترك الباب مفتوحاً بلطف.</td></tr>
     <tr><td>بعد ذلك</td><td><b>توقف.</b> لا رسائل أخرى إلا إذا كتب العميل من جديد.</td></tr>
   </table>
   <ul style="margin-top:3mm">
@@ -296,7 +297,7 @@ tr:nth-child(even) td{background:var(--nb-surface)}
 
   <div class="example">
     <b>متابعة أولى مقترحة:</b>
-    <div class="msg">مرحباً أبو خالد، أرسلت لك أمس تفاصيل باقة النمو. إن كان يناسبك أرسل لك مثالاً لموقع مشابه نفذناه؟</div>
+    <div class="msg">مرحباً أبو خالد، أرسلت لك أمس تفاصيل [اسم الباقة]. هل يناسبك أن أرسل لك مثالاً لعمل مشابه نفّذناه؟</div>
     <b>متابعة ثانية وأخيرة:</b>
     <div class="msg">لا أريد أن أثقل عليك 🌿 إن احتجت شيئاً لاحقاً فرقمنا هنا دائماً. بالتوفيق!</div>
   </div>
@@ -332,7 +333,7 @@ tr:nth-child(even) td{background:var(--nb-surface)}
 
   <div class="example">
     <b>رسالة عرض مختصرة:</b>
-    <div class="msg">بناءً على ما ذكرته، أنصحك بباقة النمو: موقع متكامل + رد آلي على واتساب يسجل الطلبات. إذا أرسلت لي اسمك الكامل أرسل لك رابط الدفع الآمن وتبدأ اليوم.</div>
+    <div class="msg">بناءً على ما ذكرته، أنصحك بـ[اسم الباقة]: [ما يحصل عليه العميل في سطر واحد]. إذا أرسلت لي اسمك الكامل أرسل لك رابط الدفع الآمن وتبدأ اليوم.</div>
   </div>
 
   <h3>قائمة المهام</h3>

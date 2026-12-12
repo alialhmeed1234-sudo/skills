@@ -10,9 +10,11 @@ const lines = text.split('\n');
 let closeLine = lines.length && lines[lines.length - 1].includes('نبدأ بتوزيعه') ? lines.pop() : CLOSE;
 let body = lines.join('\n').trim();
 if (ctx.rasedDay) {
-  body += ctx.opps.length
-    ? '\n\n📡 *رادار الفرص من راصد (هذا الأسبوع)*\n' + ctx.opps.join('\n')
-    : '\n\n📡 *رادار الفرص:* لا توجد فرص موثّقة بمصدر هذا الأسبوع.';
+  body += !ctx.radarOk
+    ? '\n\n📡 *رادار الفرص:* تقرير راصد لهذا الأسبوع لم يصل بعد.'
+    : ctx.opps.length
+      ? '\n\n📡 *رادار الفرص من راصد (هذا الأسبوع)*\n' + ctx.opps.join('\n')
+      : '\n\n📡 *رادار الفرص:* لا فرص جديدة مؤكدة هذا الأسبوع.';
 }
 const message = (TEST_HEADER + body + '\n\n' + closeLine).slice(0, 3400);
 // Remember today's brief so "Nova Executive" knows what "الاقتراح 2" means when Ali replies (production runs only).

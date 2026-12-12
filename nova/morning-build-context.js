@@ -1,6 +1,6 @@
 // Morning brief context (07:30 Riyadh). Builds the prompt for "Nova Morning Brief".
 // Privacy: no patient data is read or written here; suggestions are department management + general awareness only.
-const RASED_DAY = 0; // 0 = الأحد: يوم إدراج رادار الفرص من راصد (Rased_Opportunities)
+const RASED_DAY = 0; // 0 = الأحد: يوم إدراج رادار الفرص من راصد
 const now = new Date();
 const fmt = (o) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', ...o }).format(now);
 const isoDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(now); // YYYY-MM-DD
@@ -27,16 +27,18 @@ const NEBRAS = [
 const pick = (arr, k) => [arr[(dayIdx * 2 + k) % arr.length], arr[(dayIdx * 2 + k + 1) % arr.length]];
 const deptHints = pick(DEPT, 0), nebrasHints = pick(NEBRAS, 3);
 
-// Rased opportunities: only rows with a source link, added in the last 7 days, not closed.
+// Rased weekly radar (skills PR #18, skills/opportunity-radar): reports/radar/latest.json on main,
+// fetched by "Morning: read Rased radar". Sunday only, top 3, shown verbatim; never filled with guesses.
 let opps = [];
+let radarOk = false;
 if (wd === RASED_DAY) {
-  const weekAgo = Date.now() - 7 * 86400000;
-  opps = $input.all().map(i => i.json)
-    .filter(r => r && r.title && /^https?:\/\//.test(String(r.source_url || '')))
-    .filter(r => !/done|closed|منته/i.test(String(r.status || '')))
-    .filter(r => { const t = Date.parse(r.added_at); return isNaN(t) || t >= weekAgo; })
-    .slice(0, 3)
-    .map(r => `• ${r.title}${r.org ? ' — ' + r.org : ''}${r.city ? ' (' + r.city + ')' : ''}${r.deadline ? ' | آخر موعد: ' + r.deadline : ''}\n  ${r.source_url}`);
+  const r = $input.first()?.json || {};
+  const fresh = !isNaN(Date.parse(r.generated_at)) && Date.now() - Date.parse(r.generated_at) < 8 * 86400000;
+  if (fresh && Array.isArray(r.items)) {
+    radarOk = true;
+    opps = r.items.slice().sort((x, y) => (x.rank || 99) - (y.rank || 99)).slice(0, 3)
+      .map(i => `🎯 [${i.track || '?'}] ${i.title_ar || ''} — ${i.organiser || ''}، ${i.city || ''}، آخر موعد ${i.deadline || 'غير محدد'} (${i.status || 'unverified'})${i.url ? '\n   ' + i.url : ''}`);
+  }
 }
 
 const prompt = `اكتبي الآن موجز الصباح لعلي (رسالة واتساب واحدة، أقل من 900 حرف) بهذا الترتيب بالضبط:
@@ -56,4 +58,4 @@ const prompt = `اكتبي الآن موجز الصباح لعلي (رسالة �
 - لا بيانات مرضى إطلاقاً؛ محتوى المرضى توعوي عام فقط ويمر على عبدالعزيز قبل النشر.
 - التغليظ بنجمة واحدة *هكذا* فقط. لا تكتبي شيئاً قبل السطر الأول ولا بعد السطر الأخير.`;
 
-return [{ json: { prompt, isoDay, rasedDay: wd === RASED_DAY, opps } }];
+return [{ json: { prompt, isoDay, rasedDay: wd === RASED_DAY, radarOk, opps } }];

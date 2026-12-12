@@ -1,4 +1,5 @@
 import os
+import hmac
 import re
 import time
 import smtplib
@@ -1118,6 +1119,32 @@ async def create_web_lead(lead: WebLead, request: Request, background: Backgroun
     STATE["leads_captured"] += 1
     background.add_task(process_web_lead, lead, lead_id, chat_id)
     return {"ok": True, "lead_id": lead_id}
+
+
+# ================= إرسال تذكير المتابعة من n8n (Nova follow-up) =================
+# n8n's scheduled follow-up calls this to send ONE short reminder to a client on WhatsApp.
+# Disabled unless NOVA_SEND_TOKEN is set; n8n must send the same value in the X-Nova-Token header.
+NOVA_SEND_TOKEN = os.getenv("NOVA_SEND_TOKEN", "").strip()
+
+
+class NovaSend(BaseModel):
+    chat_id: str = Field(max_length=40)
+    message: str = Field(min_length=1, max_length=600)
+
+
+@app.post("/api/nova/send")
+async def nova_send(body: NovaSend, request: Request):
+    if not NOVA_SEND_TOKEN:
+        return JSONResponse({"ok": False, "error": "disabled"}, status_code=503)
+    if not hmac.compare_digest(request.headers.get("x-nova-token", ""), NOVA_SEND_TOKEN):
+        return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
+    if not re.fullmatch(r"\d{9,15}@c\.us", body.chat_id):
+        return JSONResponse({"ok": False, "error": "invalid_chat_id"}, status_code=422)
+    if MY_PHONE and normalize_phone(body.chat_id) == MY_PHONE:
+        return JSONResponse({"ok": False, "error": "owner_number"}, status_code=422)
+    sent = bool(send_whatsapp_message(body.chat_id, body.message))
+    log_activity("نوفا", "followup", normalize_phone(body.chat_id), "تم" if sent else "فشل")
+    return {"ok": sent}
 
 
 @app.get("/health")

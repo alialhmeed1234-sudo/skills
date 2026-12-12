@@ -31,6 +31,8 @@ STARTED_AT = datetime.now(timezone.utc)
 MY_PHONE = re.sub(r"\D+", "", os.getenv("MY_PHONE", "")) or re.sub(
     r"\D+", "", (os.getenv("ADMIN_NUMBERS", "").split(",") or [""])[0]
 )
+# رقم استقبال الطلبات الظاهر للعملاء (روابط wa.me). منفصل عن MY_PHONE (رقم المالك/التصعيد) حتى لا يظهر الرقم الشخصي للعملاء.
+ORDERS_PHONE = re.sub(r"\D+", "", os.getenv("ORDERS_PHONE", "")) or "966559950014"
 GREEN_ID = os.getenv("GREEN_ID", "").strip()
 GREEN_TOKEN = os.getenv("GREEN_TOKEN", "").strip()
 GREEN_API_URL = os.getenv("GREEN_API_URL", "https://api.green-api.com").rstrip("/")
@@ -684,7 +686,7 @@ def handle_client_message(chat_id: str, text: str) -> str:
                 "أرسل الآن *الاسم الكريم + البريد الإلكتروني* لإرسال الإيصال الرسمي وبدء التنفيذ فوراً."
             )
         else:
-            wa_owner = MY_PHONE if MY_PHONE else "966550298556"
+            wa_owner = ORDERS_PHONE
             reply = (
                 "تم تسجيل طلب المكالمة السريعة (10 دقائق) لاعتماد الهوية وبدء التنفيذ ✅\n\n"
                 f"يمكنك التأكيد المباشر هنا أو عبر الرابط: https://wa.me/{wa_owner}"
@@ -726,7 +728,7 @@ app.add_middleware(
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
-    wa_target = MY_PHONE if MY_PHONE else "966550298556"
+    wa_target = ORDERS_PHONE
     store_url = PAYMENT_STORE_URL if PAYMENT_STORE_URL else "https://raed.sa"
 
     cards_html = ""
@@ -872,7 +874,7 @@ async def platform_detail(slug: str):
     if not p:
         raise HTTPException(status_code=404, detail="Platform not found")
 
-    wa_target = MY_PHONE if MY_PHONE else "966550298556"
+    wa_target = ORDERS_PHONE
     store_url = PAYMENT_STORE_URL if PAYMENT_STORE_URL else "https://raed.sa"
     items_li = "".join(f"<li>{item}</li>" for item in p["included"])
 

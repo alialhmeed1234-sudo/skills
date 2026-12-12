@@ -1018,6 +1018,7 @@ async def create_lead(request: Request):
 # ================= طلبات موقع nebras-web (واجهة الخدمات الشاملة) =================
 # Platform keys follow skills/nebras-brand (data-platform tokens).
 WEB_PLATFORMS = {
+    "digital": "الحلول الرقمية والأتمتة (مواقع + نوفا)",  # websites/stores + Nova WhatsApp assistant (launch offers)
     "academy": "أكاديمية نبراس",
     "playforge": "Play Forge",
     "nakhla": "نخلة تك",

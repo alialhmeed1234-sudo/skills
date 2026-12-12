@@ -11,7 +11,9 @@
 | `docx` | https://github.com/anthropics/skills (`skills/docx`) | `c82f95b` | Apache-2.0 | Copied unmodified. `LICENSE.txt` kept beside it. Document skill: contracts, guides. |
 | `remotion-video`  | Wrapper only. Points to https://github.com/remotion-dev/skills | n/a | Nebras (wrapper text) | Upstream Remotion skills are **not** vendored: that repo has no license file. Install them with `npx skills add remotion-dev/skills`. |
 
-`nebras-brand` and `nano-banana-web-workflow` are original Nebras content. The workflow skill only
+`nebras-brand`, `nano-banana-web-workflow`, `nebras-design-studio` and `opportunity-radar` are original Nebras content.
+`nebras-design-studio` is inspired by the public docs of UI/UX Pro Max, Impeccable, React Bits (MIT + Commons Clause)
+and Motion (MIT) but copies no text or code from them; its SKILL.md lists the sources and the React Bits resale limit. The workflow skill only
 links to the prompt libraries and design galleries it mentions (see its `references/links.md`);
 none of their content is copied here.
 

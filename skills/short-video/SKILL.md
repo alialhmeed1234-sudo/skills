@@ -1,6 +1,6 @@
 ---
 name: short-video
-description: Use when writing short-form video ideas, scripts and storyboards (Instagram Reels, YouTube Shorts, TikTok, Snapchat) for any Nebras platform, including daily marketing ideas and Arabic/Spanish educational micro-lessons. Arabic-first with English and Spanish versions, per-platform brand palettes, scene-by-scene storyboard output.
+description: Use when writing short-form video ideas, scripts and storyboards (Instagram Reels, YouTube Shorts, TikTok, Snapchat) for any Nebras platform, including daily marketing ideas, Arabic/Spanish educational micro-lessons, physiotherapy and rehabilitation awareness reels (spine, nerves, injuries, safe exercise) with animation prompts, and Nebras service promos. Arabic-first with English and Spanish versions, per-platform brand palettes, scene-by-scene storyboard output.
 ---
 
 # Short Video Scripts & Storyboards (الفيديوهات القصيرة)
@@ -90,7 +90,8 @@ In the storyboard's "Color token" column write the token name (`primary`, `accen
 - Pattern: hook question → model (say it slowly, twice) → practise (pause/repeat prompt) →
   quick check ("which one means 'thank you'?") → CTA to the next part or a free trial.
 - Kids/Play Forge: show real gameplay, no fake "level complete" screens.
-- Health topics are educational only, never diagnosis or treatment advice.
+- Health topics are educational only, never diagnosis or treatment advice. Physiotherapy and
+  rehabilitation clips follow section 10.
 
 ## 8. Daily ideas mode
 
@@ -107,3 +108,13 @@ concept and CTA. Rotate pillars so the week is balanced:
 - Label AI-generated images/voices as each platform's AI-content rules require.
 - Remotion for client or paid work needs a Company License (see `skills/remotion-video`).
 - Drafts only: nothing is posted to any account without `abdulaziz-qa` review and Ali's approval.
+
+## 10. Physiotherapy & rehabilitation awareness track
+
+For reels that explain spine and nerve conditions, common injuries, posture myths and safe
+general exercise, and for Nebras promos aimed at clinics, read `references/physio-rehab.md`.
+It adds blocking content rules (general education only, no diagnosis, no cure promises, a cited
+source for each medical claim, red flags, trilingual disclaimer, no patient data), a fixed
+anatomy colour code, a 6-beat structure, a topic bank, animation-prompt templates and a worked
+example. Every clip in this track must pass `abdulaziz-qa` rule 9 (scientific and professional
+review) before Ali approves it.

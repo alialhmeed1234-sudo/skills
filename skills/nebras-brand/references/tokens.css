@@ -25,19 +25,19 @@
 :root:lang(ar) { font-family: var(--nb-font-arabic); }
 :root:not(:lang(ar)) { font-family: var(--nb-font-latin); }
 
-/* منظومة نبراس — status: PLACEHOLDER */
+/* منظومة نبراس — status: CONFIRMED (2026-12-12). Umbrella pages only. */
 :root,
 [data-platform="core"] {
-  --nb-primary: #60A5FA;
-  --nb-primary-dark: #3B82F6;
-  --nb-on-primary: #0B1220;
-  --nb-secondary: #93C5FD;
-  --nb-accent: #F59E0B;
-  --nb-bg: #0B1220;
-  --nb-surface: #111A2E;
-  --nb-border: #24324F;
-  --nb-text: #F1F5F9;
-  --nb-muted: #94A3B8;
+  --nb-primary: #0F4C5C;
+  --nb-primary-dark: #0A3640;
+  --nb-on-primary: #FFFFFF;
+  --nb-secondary: #CFE2E6;
+  --nb-accent: #F4B740;
+  --nb-bg: #FFFFFF;
+  --nb-surface: #F7F9FA;
+  --nb-border: #E5E7EB;
+  --nb-text: #111827;
+  --nb-muted: #4B5563;
 }
 
 /* أكاديمية نبراس — status: IN-USE-UNCONFIRMED */

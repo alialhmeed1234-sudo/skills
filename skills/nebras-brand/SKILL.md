@@ -40,9 +40,12 @@ patients. Do not write patient-facing copy for automation flows.
   | `nakhla`     | Deep palm green with warm earth tones       | `#14532D` | `#22C55E` | `#D97706` | Light |
   | `wujha`      | Sea blue / turquoise with sand gold (tourism & experiences) | `#0369A1` | `#0EA5E9` | `#F59E0B` | Light |
   | `rcm`        | Professional medical blue, pure white, approval green | `#1E3A8A` | `#2563EB` | `#10B981` | Light (`#FFFFFF`) |
+  | `core`       | Umbrella: petrol sea with lamp-saffron light (lantern motif), approved 2026-12-12 | `#0F4C5C` | `#CFE2E6` | `#F4B740` | Light (`#FFFFFF`), petrol hero bands |
 
-- `academy` uses the colors already in `nebras_academy.html` (`status: "in-use-unconfirmed"`), and
-  `core` is still a `placeholder`. Tell the user when either appears in client-facing work.
+- `academy` uses the colors already in `nebras_academy.html` (`status: "in-use-unconfirmed"`).
+  Tell the user when it appears in client-facing work. `core` is only for umbrella pages that
+  present several platforms; there, each platform section is scoped with its own `data-platform`.
+  Saffron `#F4B740` is for buttons, icons and highlights on petrol, not for text on white.
   When a palette changes, update `tokens.json` and `tokens.css` together.
 - Light-theme secondary/accent colors (e.g. `#22C55E`, `#0EA5E9`, `#F59E0B`, `#10B981`) are for
   fills, icons, badges and highlights, not body text on white: they fail AA as text.
@@ -76,7 +79,7 @@ Read `references/payments.md` before touching checkout. Summary:
 1. `data-platform`, `lang`, and `dir` set on the root element.
 2. No raw hex colors outside `tokens.css`.
 3. Layout verified in `ar` (RTL) and at least one LTR locale (`en` or `es`).
-4. `core` / `academy` palettes called out to the user if they appear in client-facing work.
+4. `academy` palette called out to the user if they appear in client-facing work.
 5. Payment secrets only from env vars; Tamara shown only on eligible amounts.
 
 ## Pairing with other skills

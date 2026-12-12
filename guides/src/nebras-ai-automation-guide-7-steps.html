@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل أتمتة أعمالك ومضاعفة مبيعاتك بالذكاء الاصطناعي في 7 خطوات</title>
+<style>
+/* Nebras umbrella (core) palette: petrol #0F4C5C + lamp saffron #F4B740 (tokens.json "core") */
+@font-face{font-family:"Plex Ar";font-weight:400;src:url(ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:"Plex Ar";font-weight:500;src:url(ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:"Plex Ar";font-weight:700;src:url(ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:"Plex Ar";font-weight:400;src:url(ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212}
+@font-face{font-family:"Plex Ar";font-weight:500;src:url(ibm-plex-sans-arabic-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212}
+@font-face{font-family:"Plex Ar";font-weight:700;src:url(ibm-plex-sans-arabic-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212}
+
+:root{
+  --nb-primary:#0F4C5C; --nb-primary-dark:#0A3640; --nb-accent:#F4B740;
+  --nb-secondary:#CFE2E6; --nb-surface:#F7F9FA; --nb-border:#E5E7EB;
+  --nb-text:#111827; --nb-muted:#4B5563;
+  /* note box: tints of shared.semantic.warning (#D97706) */ --nb-note-bg:#FFF8EB; --nb-note-border:#F5D9A8; --nb-note-text:#92400E;
+}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Plex Ar","IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--nb-text);font-size:11.2pt;line-height:1.85;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:20mm 18mm 22mm}
+.page:last-child{page-break-after:auto}
+h1,h2,h3{line-height:1.45;margin:0}
+h2{font-size:20pt;color:var(--nb-primary);font-weight:700}
+h3{font-size:12.5pt;color:var(--nb-primary);font-weight:700;margin-block:5mm 1.5mm}
+p{margin:0 0 2.6mm}
+ul,ol{margin:0 0 2.6mm;padding-inline-start:6mm}
+li{margin-bottom:1.2mm}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.muted{color:var(--nb-muted)}
+.small{font-size:9.6pt}
+
+/* running footer */
+.foot{position:absolute;inset-inline:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8.6pt;color:var(--nb-muted);border-top:1px solid var(--nb-border);padding-top:2.5mm}
+.foot b{color:var(--nb-primary)}
+
+/* cover */
+.cover{background:var(--nb-primary);color:#fff;padding:0}
+.cover .inner{position:absolute;inset:0;padding:26mm 20mm}
+.cover .brand{display:flex;align-items:center;gap:4mm;font-weight:700;font-size:13pt;letter-spacing:.2px}
+.cover .brand .dot{width:3mm;height:3mm;border-radius:50%;background:var(--nb-accent)}
+.cover .tag{display:inline-block;margin-top:30mm;background:var(--nb-accent);color:var(--nb-primary-dark);font-weight:700;font-size:10.5pt;padding:1.2mm 5mm;border-radius:20px}
+.cover h1{font-size:30pt;font-weight:700;margin-top:7mm;line-height:1.4}
+.cover h1 .gold{color:var(--nb-accent)}
+.cover .sub{font-size:13pt;color:var(--nb-secondary);margin-top:6mm;max-width:140mm}
+.cover .en{direction:ltr;text-align:left;font-size:10pt;color:var(--nb-secondary);opacity:.85;margin-top:3mm}
+.cover .lantern{position:absolute;inset-inline-start:auto;inset-inline-end:16mm;bottom:40mm;width:62mm;opacity:.95}
+.cover .who{position:absolute;bottom:22mm;inset-inline-start:20mm;font-size:10pt;color:var(--nb-secondary)}
+.cover .bar{position:absolute;bottom:0;inset-inline:0;height:6mm;background:var(--nb-accent)}
+
+/* step pages */
+.stephead{display:flex;align-items:center;gap:5mm;margin-bottom:5mm}
+.num{flex:none;width:17mm;height:17mm;border-radius:50%;background:var(--nb-primary);color:var(--nb-accent);display:grid;place-items:center;font-size:20pt;font-weight:700}
+.kicker{font-size:9.5pt;color:var(--nb-muted);font-weight:500}
+.lead{font-size:12pt;color:var(--nb-primary-dark);background:var(--nb-surface);border-inline-start:3.5px solid var(--nb-accent);padding:3mm 4.5mm;border-radius:6px;margin-bottom:3mm}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.box{border:1px solid var(--nb-border);border-radius:10px;padding:3.5mm 4.5mm;background:#fff}
+.box h3{margin-top:0}
+.check{list-style:none;padding:0}
+.check li{position:relative;padding-inline-start:7mm}
+.check li::before{content:"";position:absolute;inset-inline-start:0;top:2.2mm;width:3.6mm;height:3.6mm;border:1.6px solid var(--nb-primary);border-radius:3px}
+.warn{border:1px solid var(--nb-note-border);background:var(--nb-note-bg);border-radius:10px;padding:3mm 4.5mm;margin-top:3mm}
+.warn b{color:var(--nb-note-text)}
+.example{background:var(--nb-surface);border-radius:10px;padding:3mm 4.5mm;margin-top:3mm;font-size:10.4pt}
+.example .msg{background:#fff;border:1px solid var(--nb-border);border-radius:10px 10px 2px 10px;padding:2mm 3.5mm;margin:1.5mm 0;max-width:150mm}
+table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:2mm}
+th,td{border:1px solid var(--nb-border);padding:2mm 2.6mm;text-align:start;vertical-align:top}
+th{background:var(--nb-primary);color:#fff;font-weight:500}
+tr:nth-child(even) td{background:var(--nb-surface)}
+.toc li{display:flex;gap:3mm;align-items:baseline;margin-bottom:2.4mm;font-size:11.5pt}
+.toc .n{color:var(--nb-accent);background:var(--nb-primary);border-radius:50%;width:7mm;height:7mm;display:inline-grid;place-items:center;font-size:9.5pt;font-weight:700;flex:none}
+
+/* CTA */
+.cta{background:var(--nb-primary);color:#fff}
+.cta h2{color:#fff}
+.cta .gold{color:var(--nb-accent)}
+.cta .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:5mm 6mm;margin-top:5mm}
+.cta .qr{display:flex;gap:10mm;margin-top:6mm}
+.cta .qr figure{margin:0;text-align:center;font-size:9.5pt;color:var(--nb-secondary)}
+.cta .qr img{width:38mm;height:38mm;background:#fff;padding:2.5mm;border-radius:8px;display:block;margin-bottom:2mm}
+.cta .btn{display:inline-block;background:var(--nb-accent);color:var(--nb-primary-dark);font-weight:700;padding:2mm 6mm;border-radius:24px;text-decoration:none}
+.cta a{color:var(--nb-accent)}
+.cta .foot{color:var(--nb-secondary);border-color:rgba(255,255,255,.2)}
+.cta .foot b{color:var(--nb-accent)}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="page cover">
+  <div class="inner">
+    <div class="brand"><span class="dot"></span>منظومة نبراس الرقمية</div>
+    <span class="tag">دليل مجاني عملي</span>
+    <h1>دليل أتمتة أعمالك<br>ومضاعفة مبيعاتك<br><span class="gold">بالذكاء الاصطناعي في 7 خطوات</span></h1>
+    <p class="sub">خطوات عملية للأفراد وأصحاب المشاريع الصغيرة: رد أسرع على واتساب، وتسجيل كل عميل محتمل، ومتابعة محترمة لا تزعج أحداً، وقياس ما ينجح فعلاً.</p>
+    <p class="en">Automate your business and grow sales with AI — a practical 7-step guide</p>
+    <svg class="lantern" viewBox="0 0 120 170" aria-hidden="true">
+      <path d="M60 4v14" stroke="#F4B740" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="60" cy="22" r="6" fill="none" stroke="#F4B740" stroke-width="3"/>
+      <path d="M38 34h44l-6 12H44z" fill="#F4B740"/>
+      <path d="M44 46h32l14 30v46l-14 22H44l-14-22V76z" fill="none" stroke="#F4B740" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M60 46v98M30 98h60" stroke="#F4B740" stroke-width="1.5" opacity=".45"/>
+      <ellipse cx="60" cy="98" rx="11" ry="17" fill="#F4B740" opacity=".9"/>
+      <ellipse cx="60" cy="101" rx="5" ry="9" fill="#FFF3D1"/>
+      <path d="M44 144h32l-4 10H48z" fill="#F4B740"/>
+    </svg>
+    <p class="who">إصدار ديسمبر 2026 · nebras</p>
+  </div>
+  <div class="bar"></div>
+</section>
+
+<!-- ============ 2. INTRO + TOC ============ -->
+<section class="page">
+  <h2>قبل أن تبدأ</h2>
+  <p class="lead">هذا الدليل لا يعدك بأرقام سحرية. الذكاء الاصطناعي أداة توفر وقتك وتمنع ضياع العملاء، لكن النتيجة تعتمد على جودة منتجك وعرضك وصدق تعاملك. ما ستجده هنا خطوات عملية مرتبة بحيث تبدأ بها هذا الأسبوع.</p>
+
+  <h3>لمن هذا الدليل؟</h3>
+  <ul>
+    <li>صاحب مشروع صغير أو متجر يستقبل طلباته واستفساراته على واتساب وإنستغرام.</li>
+    <li>مقدّم خدمة مستقل (مصمم، مدرّب، مستشار، معلّم) يضيع وقته في الرد على الأسئلة نفسها.</li>
+    <li>فريق صغير يريد ترتيب المبيعات قبل أن يشتري أنظمة معقدة.</li>
+  </ul>
+
+  <h3>كيف تستخدمه؟</h3>
+  <p>اقرأ الخطوة، ثم نفّذ قائمة المهام في آخرها قبل الانتقال للتالية. لا تحتاج برمجة؛ يكفي واتساب للأعمال وجدول Google Sheets، وأداة ذكاء اصطناعي تكتب لها بلغتك.</p>
+
+  <h3>محتويات الدليل</h3>
+  <ol class="toc" style="list-style:none;padding:0">
+    <li><span class="n">1</span>ارسم رحلة عميلك واكتشف أين يضيع</li>
+    <li><span class="n">2</span>رتّب واتساب للأعمال كقناة بيع حقيقية</li>
+    <li><span class="n">3</span>ابنِ مكتبة ردود ذكية ودرّب مساعدك عليها</li>
+    <li><span class="n">4</span>سجّل كل عميل محتمل في مكان واحد</li>
+    <li><span class="n">5</span>تابِع دون إزعاج: قاعدة المتابعتين</li>
+    <li><span class="n">6</span>اجعل قرار الشراء والدفع سهلاً</li>
+    <li><span class="n">7</span>قِس وحسّن كل أسبوع</li>
+    <li><span class="n">+</span>خطة تطبيق في 7 أيام، وتنبيهات الخصوصية</li>
+  </ol>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>2</span></div>
+</section>
+
+<!-- ============ STEP 1 ============ -->
+<section class="page">
+  <div class="stephead"><div class="num">1</div><div><div class="kicker">الخطوة الأولى</div><h2>ارسم رحلة عميلك واكتشف أين يضيع</h2></div></div>
+  <p class="lead">لا تؤتمت شيئاً لا تفهمه. قبل أي أداة، اعرف بالضبط ماذا يحدث من لحظة أول رسالة حتى الدفع، وأين يتوقف الناس.</p>
+
+  <h3>ما المقصود؟</h3>
+  <p>رحلة العميل في أغلب المشاريع الصغيرة تمر بخمس محطات: <b>يكتشفك</b> (إعلان، توصية، بحث) ← <b>يسأل</b> (رسالة واتساب أو تعليق) ← <b>يقارن ويتردد</b> ← <b>يقرر ويدفع</b> ← <b>يعود أو يوصي بك</b>. كل محطة فيها تسرّب، وغالباً يكون أكبره بين "يسأل" و"يقرر" بسبب تأخر الرد أو غياب المتابعة.</p>
+
+  <h3>كيف تنفّذها؟</h3>
+  <ol>
+    <li>افتح آخر 30 محادثة على واتساب وصنّف كل واحدة: اشترى، لم يرد بعد عرض السعر، لم نرد عليه بسرعة، سأل سؤالاً لم نجب عنه.</li>
+    <li>اكتب لكل محادثة: كم دقيقة أو ساعة مرت قبل ردّك الأول؟</li>
+    <li>ضع خطاً تحت أكثر سبب تكرر. هذا هو أول ما ستؤتمته.</li>
+  </ol>
+
+  <div class="example">
+    <b>مثال توضيحي:</b> تخيّل متجر عطور صغيراً يكتشف أن معظم المحادثات التي لم تتحول لشراء كانت تسأل "كم السعر؟ وهل التوصيل للدمام؟" مساءً، والرد يأتي صباح اليوم التالي. الحل هنا ليس إعلاناً جديداً، بل رد فورياً جاهزاً على هذين السؤالين.
+  </div>
+
+  <h3>قائمة المهام</h3>
+  <ul class="check">
+    <li>راجعت آخر 30 محادثة وصنفتها.</li>
+    <li>أعرف متوسط زمن ردّي الأول (حتى لو تقديرياً).</li>
+    <li>حددت أكبر نقطة يضيع فيها العملاء.</li>
+  </ul>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>3</span></div>
+</section>
+
+<!-- ============ STEP 2 ============ -->
+<section class="page">
+  <div class="stephead"><div class="num">2</div><div><div class="kicker">الخطوة الثانية</div><h2>رتّب واتساب للأعمال كقناة بيع حقيقية</h2></div></div>
+  <p class="lead">العميل يحكم عليك من أول ثوانٍ: اسم واضح، وصف، ساعات عمل، وردّ يصل. هذه كلها مجانية في تطبيق واتساب للأعمال.</p>
+
+  <div class="grid2">
+    <div class="box">
+      <h3>التطبيق المجاني (WhatsApp Business)</h3>
+      <ul>
+        <li><b>الملف التجاري:</b> الاسم، الوصف، العنوان، ساعات العمل، الموقع الإلكتروني.</li>
+        <li><b>الكتالوج:</b> منتجاتك أو باقاتك مع صورة ووصف قصير.</li>
+        <li><b>رسالة الترحيب:</b> تصل تلقائياً لمن يراسلك أول مرة.</li>
+        <li><b>رسالة الغياب:</b> خارج ساعات العمل، مع موعد ردّك.</li>
+        <li><b>الردود السريعة:</b> اكتب "/" لتستدعي رداً محفوظاً.</li>
+        <li><b>التصنيفات:</b> عميل جديد، بانتظار الدفع، تم الطلب.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>متى تنتقل للمنصة المتقدمة (API)؟</h3>
+      <ul>
+        <li>عندما تريد رداً ذكياً حقيقياً يفهم السؤال، لا ردوداً ثابتة فقط.</li>
+        <li>عندما يرد أكثر من شخص على الرقم نفسه.</li>
+        <li>عندما تريد ربط المحادثات بجدول أو نظام طلبات.</li>
+      </ul>
+      <p class="small muted">يتم ذلك عبر مزوّد رسمي أو وسيط معتمد. انتبه: الرسائل التي تبدأها أنت للعميل خارج نافذة خدمة العملاء تخضع لقواعد واتساب، وتحتاج موافقة العميل المسبقة.</p>
+    </div>
+  </div>
+
+  <div class="example">
+    <b>رسالة ترحيب مقترحة:</b>
+    <div class="msg">أهلاً بك في [اسم مشروعك] 👋 كيف نخدمك؟ اكتب رقم الخيار: 1) الأسعار والباقات 2) طلب جديد 3) متابعة طلب سابق. نرد عادة خلال [المدة] من 9 صباحاً إلى 10 مساءً.</div>
+  </div>
+
+  <h3>قائمة المهام</h3>
+  <ul class="check">
+    <li>أكملت الملف التجاري ووضعت رابط موقعي أو صفحة طلب.</li>
+    <li>فعّلت رسالتي الترحيب والغياب.</li>
+    <li>أنشأت 3 تصنيفات على الأقل للمحادثات.</li>
+  </ul>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>4</span></div>
+</section>
+
+<!-- ============ STEP 3 ============ -->
+<section class="page">
+  <div class="stephead"><div class="num">3</div><div><div class="kicker">الخطوة الثالثة</div><h2>ابنِ مكتبة ردود ذكية ودرّب مساعدك عليها</h2></div></div>
+  <p class="lead">المساعد الذكي لا يعرف مشروعك. ما تكتبه له اليوم هو ما سيقوله لعملائك غداً، فاكتب الحقيقة بدقة.</p>
+
+  <h3>ابدأ بأكثر 15 سؤالاً تكراراً</h3>
+  <p>من محادثات الخطوة الأولى اجمع الأسئلة المتكررة: السعر، المدة، التوصيل، طرق الدفع، الضمان، الاسترجاع، أمثلة أعمال. اكتب لكل سؤال جواباً قصيراً (سطرين أو ثلاثة) بلغة مشروعك.</p>
+
+  <h3>ملف المعرفة: صفحة واحدة يقرؤها المساعد</h3>
+  <table>
+    <tr><th style="width:30%">القسم</th><th>ماذا تكتب فيه</th></tr>
+    <tr><td>من نحن</td><td>ماذا تقدم، ولمن، وأين تعمل.</td></tr>
+    <tr><td>الباقات والأسعار</td><td>الأسعار المعتمدة فقط، وما تشمله كل باقة.</td></tr>
+    <tr><td>الأسئلة الشائعة</td><td>الأجوبة التي كتبتها أعلاه.</td></tr>
+    <tr><td>النبرة</td><td>مثلاً: ودود ومختصر، لا يزيد عن 3 أسطر، يقترح باقة واحدة.</td></tr>
+    <tr><td>الحدود</td><td>ما لا يقوله أبداً، ومتى يحوّل للإنسان.</td></tr>
+  </table>
+
+  <div class="warn"><b>قواعد ذهبية للمساعد الذكي:</b>
+    <ul style="margin:1mm 0 0">
+      <li>لا يخترع سعراً أو خصماً أو موعداً غير مكتوب في ملف المعرفة. إن لم يعرف يقول: "سأتأكد لك من الفريق".</li>
+      <li>يحوّل للإنسان عند الشكوى، أو الطلب الخاص، أو الغضب، أو أي موضوع مالي حساس.</li>
+      <li>يعرّف نفسه بأنه مساعد آلي إذا سُئل، ولا يتظاهر بأنه شخص.</li>
+    </ul>
+  </div>
+
+  <h3>قائمة المهام</h3>
+  <ul class="check">
+    <li>كتبت أجوبة 15 سؤالاً متكرراً.</li>
+    <li>جهّزت ملف معرفة من صفحة واحدة وراجعت أسعاره.</li>
+    <li>جرّبت المساعد بعشرة أسئلة صعبة قبل تشغيله مع العملاء.</li>
+  </ul>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>5</span></div>
+</section>
+
+<!-- ============ STEP 4 ============ -->
+<section class="page">
+  <div class="stephead"><div class="num">4</div><div><div class="kicker">الخطوة الرابعة</div><h2>سجّل كل عميل محتمل في مكان واحد</h2></div></div>
+  <p class="lead">ما لا يُسجَّل يُنسى. جدول بسيط واحد يكفي في البداية، بشرط أن يُحدَّث تلقائياً أو يومياً.</p>
+
+  <h3>أعمدة الجدول المقترحة (Google Sheets)</h3>
+  <table>
+    <tr><th>العمود</th><th>مثال</th><th>لماذا؟</th></tr>
+    <tr><td>التاريخ</td><td><span class="ltr">2026-12-12</span></td><td>لتعرف عمر كل فرصة.</td></tr>
+    <tr><td>الاسم</td><td>أبو خالد</td><td>للتخاطب الشخصي.</td></tr>
+    <tr><td>القناة</td><td>واتساب / إنستغرام / الموقع</td><td>لتعرف أي قناة تجلب مشترين.</td></tr>
+    <tr><td>الاهتمام</td><td>[اسم الباقة]</td><td>لتقترح العرض المناسب.</td></tr>
+    <tr><td>المرحلة</td><td>سأل · عرض سعر · بانتظار الدفع · مكتمل · غير مهتم</td><td>لترى أين يتكدس العملاء.</td></tr>
+    <tr><td>آخر تواصل</td><td><span class="ltr">2026-12-12 21:40</span></td><td>لقاعدة المتابعة في الخطوة 5.</td></tr>
+    <tr><td>عدد المتابعات</td><td>0 / 1 / 2</td><td>كي لا تتجاوز الحد.</td></tr>
+    <tr><td>موافقة على التواصل</td><td>نعم / لا</td><td>شرط قبل أي رسالة تبدأها أنت.</td></tr>
+  </table>
+
+  <h3>كيف يصبح تلقائياً؟</h3>
+  <p>أدوات الأتمتة مثل n8n أو Make أو Zapier تستطيع أخذ كل رسالة أو نموذج من موقعك وإضافة صف في الجدول، وتحديث "المرحلة" عندما يقول المساعد الذكي إن العميل طلب رابط الدفع. ابدأ يدوياً أسبوعاً واحداً، ثم أتمت ما ثبت أنه مفيد.</p>
+
+  <h3>قائمة المهام</h3>
+  <ul class="check">
+    <li>أنشأت الجدول بالأعمدة أعلاه.</li>
+    <li>سجّلت فيه كل محادثات هذا الأسبوع.</li>
+    <li>قررت من يحدّثه ومتى (أو أي أداة ستحدّثه).</li>
+  </ul>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>6</span></div>
+</section>
+
+<!-- ============ STEP 5 ============ -->
+<section class="page">
+  <div class="stephead"><div class="num">5</div><div><div class="kicker">الخطوة الخامسة</div><h2>تابِع دون إزعاج: قاعدة المتابعتين</h2></div></div>
+  <p class="lead">كثير من البيع يضيع لأن أحداً لم يتابع، وكثير من السمعة تضيع لأن أحداً تابع أكثر من اللازم. الحل قاعدة واضحة تلتزم بها الأداة والإنسان.</p>
+
+  <h3>القاعدة</h3>
+  <table>
+    <tr><th style="width:26%">التوقيت</th><th>ماذا ترسل</th></tr>
+    <tr><td>بعد 24 ساعة من آخر رسالة للعميل</td><td>متابعة أولى قصيرة تضيف قيمة: إجابة عن سؤال لم يُطرح، أو مثال عمل، أو تذكير بالعرض.</td></tr>
+    <tr><td>بعد 72 ساعة من آخر رسالة للعميل</td><td>متابعة ثانية وأخيرة، تترك الباب مفتوحاً بلطف.</td></tr>
+    <tr><td>بعد ذلك</td><td><b>توقف.</b> لا رسائل أخرى إلا إذا كتب العميل من جديد.</td></tr>
+  </table>
+  <ul style="margin-top:3mm">
+    <li>أي رفض أو كلمة "توقف" أو "STOP" تُنهي المتابعة فوراً، وتُسجَّل في الجدول.</li>
+    <li>أرسل في ساعات معقولة فقط (مثلاً من 9 صباحاً إلى 10 مساءً بتوقيت العميل).</li>
+    <li>لا رسائل جماعية ولا رسائل لأرقام لم تتواصل معك أو لم توافق.</li>
+  </ul>
+
+  <div class="example">
+    <b>متابعة أولى مقترحة:</b>
+    <div class="msg">مرحباً أبو خالد، أرسلت لك أمس تفاصيل [اسم الباقة]. هل يناسبك أن أرسل لك مثالاً لعمل مشابه نفّذناه؟</div>
+    <b>متابعة ثانية وأخيرة:</b>
+    <div class="msg">لا أريد أن أثقل عليك 🌿 إن احتجت شيئاً لاحقاً فرقمنا هنا دائماً. بالتوفيق!</div>
+  </div>
+
+  <h3>قائمة المهام</h3>
+  <ul class="check">
+    <li>كتبت رسالتي المتابعة الأولى والثانية.</li>
+    <li>أضفت عمود "عدد المتابعات" وألتزم بحد أقصى اثنتين.</li>
+    <li>عرّفت كلمات الإيقاف (توقف، لا شكراً، STOP).</li>
+  </ul>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>7</span></div>
+</section>
+
+<!-- ============ STEP 6 ============ -->
+<section class="page">
+  <div class="stephead"><div class="num">6</div><div><div class="kicker">الخطوة السادسة</div><h2>اجعل قرار الشراء والدفع سهلاً</h2></div></div>
+  <p class="lead">العميل المتردد لا يحتاج عشرة خيارات، يحتاج توصية واحدة واضحة وطريقة دفع يثق بها.</p>
+
+  <h3>ثلاث قواعد للعرض</h3>
+  <ol>
+    <li><b>اقترح باقة واحدة</b> تناسب ما قاله العميل، واذكر بديلاً واحداً فقط إن سأل.</li>
+    <li><b>اكتب ماذا يحصل عليه</b> بنتائج مفهومة: "موقع جاهز خلال أسبوع"، لا قائمة مصطلحات تقنية.</li>
+    <li><b>وضّح الخطوة التالية</b> في سطر واحد: "أرسل اسمك وأرسل لك رابط الدفع".</li>
+  </ol>
+
+  <h3>الدفع</h3>
+  <ul>
+    <li>استخدم رابط دفع رسمياً من بوابة مرخصة يقبل مدى و Apple Pay والبطاقات.</li>
+    <li>خيارات التقسيط مثل تمارا أو تابي تساعد بعض العملاء، بشرط أن يكون حسابك مفعّلاً لديهم فعلاً.</li>
+    <li>لا تكتب رقم حساب بنكي في محادثات عامة، ولا تجعل المساعد الذكي "يخترع" رابط دفع؛ الروابط تأتي من ملف معتمد فقط.</li>
+    <li>بعد الدفع: رسالة شكر، وما سيحدث بعدها، وموعد التسليم.</li>
+  </ul>
+
+  <div class="example">
+    <b>رسالة عرض مختصرة:</b>
+    <div class="msg">بناءً على ما ذكرته، أنصحك بـ[اسم الباقة]: [ما يحصل عليه العميل في سطر واحد]. إذا أرسلت لي اسمك الكامل أرسل لك رابط الدفع الآمن وتبدأ اليوم.</div>
+  </div>
+
+  <h3>قائمة المهام</h3>
+  <ul class="check">
+    <li>حددت "الباقة الموصى بها" لكل نوع عميل.</li>
+    <li>جهّزت رابط دفع رسمياً لكل باقة.</li>
+    <li>كتبت رسالة ما بعد الدفع.</li>
+  </ul>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>8</span></div>
+</section>
+
+<!-- ============ STEP 7 ============ -->
+<section class="page">
+  <div class="stephead"><div class="num">7</div><div><div class="kicker">الخطوة السابعة</div><h2>قِس وحسّن كل أسبوع</h2></div></div>
+  <p class="lead">المضاعفة لا تأتي من أداة واحدة، بل من تحسينات صغيرة متراكمة. نصف ساعة أسبوعياً تكفي إذا قست الأشياء الصحيحة.</p>
+
+  <h3>خمسة مؤشرات فقط</h3>
+  <table>
+    <tr><th>المؤشر</th><th>طريقة الحساب</th><th>ماذا يخبرك؟</th></tr>
+    <tr><td>زمن الرد الأول</td><td>متوسط الوقت حتى أول رد</td><td>هل يصل العميل لأحد بسرعة؟</td></tr>
+    <tr><td>عدد الفرص الجديدة</td><td>صفوف جديدة في الجدول هذا الأسبوع</td><td>هل التسويق يجلب محادثات؟</td></tr>
+    <tr><td>نسبة التحويل</td><td>مكتمل ÷ كل الفرص</td><td>هل العرض مقنع؟</td></tr>
+    <tr><td>أثر المتابعة</td><td>من اشترى بعد متابعة ÷ من تمت متابعتهم</td><td>هل رسائل المتابعة مفيدة؟</td></tr>
+    <tr><td>متوسط قيمة الطلب</td><td>إجمالي المبيعات ÷ عدد الطلبات</td><td>هل الباقة المقترحة مناسبة؟</td></tr>
+  </table>
+
+  <h3>مراجعة الثلاثين دقيقة (كل أحد مثلاً)</h3>
+  <ol>
+    <li>حدّث الأرقام الخمسة وقارنها بالأسبوع الماضي.</li>
+    <li>اقرأ 5 محادثات لم تتحول لشراء: ما السؤال الذي لم نُجب عنه جيداً؟</li>
+    <li>عدّل شيئاً واحداً فقط (رسالة الترحيب، أو صيغة العرض، أو جواب سؤال) وراقبه أسبوعاً.</li>
+  </ol>
+  <p class="muted small">تغيير شيء واحد في كل مرة يجعلك تعرف ما الذي أحدث الفرق فعلاً. يمكنك أيضاً أن تطلب من أداة ذكاء اصطناعي تلخيص محادثات الأسبوع واستخراج أكثر الاعتراضات تكراراً، مع حذف أرقام العملاء وأسمائهم قبل ذلك.</p>
+
+  <h3>قائمة المهام</h3>
+  <ul class="check">
+    <li>أضفت ورقة "مؤشرات" في الجدول نفسه.</li>
+    <li>حددت موعداً أسبوعياً ثابتاً للمراجعة.</li>
+    <li>اخترت أول تحسين سأجربه هذا الأسبوع.</li>
+  </ul>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>9</span></div>
+</section>
+
+<!-- ============ 7-DAY PLAN + PRIVACY ============ -->
+<section class="page">
+  <h2>خطة تطبيق في 7 أيام</h2>
+  <table style="margin-bottom:5mm">
+    <tr><th style="width:16%">اليوم</th><th>المهمة</th><th style="width:20%">الوقت التقريبي</th></tr>
+    <tr><td>1</td><td>مراجعة 30 محادثة وتحديد نقطة التسرب الكبرى (الخطوة 1)</td><td>ساعة</td></tr>
+    <tr><td>2</td><td>إكمال ملف واتساب للأعمال والترحيب والغياب والتصنيفات (الخطوة 2)</td><td>ساعة</td></tr>
+    <tr><td>3</td><td>كتابة أجوبة 15 سؤالاً وملف المعرفة (الخطوة 3)</td><td>ساعتان</td></tr>
+    <tr><td>4</td><td>إنشاء جدول العملاء المحتملين وتعبئته (الخطوة 4)</td><td>ساعة</td></tr>
+    <tr><td>5</td><td>كتابة رسالتي المتابعة وقواعد الإيقاف (الخطوة 5)</td><td>45 دقيقة</td></tr>
+    <tr><td>6</td><td>تحديد الباقة الموصى بها وروابط الدفع ورسالة ما بعد الدفع (الخطوة 6)</td><td>ساعة</td></tr>
+    <tr><td>7</td><td>إعداد ورقة المؤشرات وأول مراجعة أسبوعية (الخطوة 7)</td><td>30 دقيقة</td></tr>
+  </table>
+
+  <h2 style="font-size:16pt">تنبيهات مهمة: الخصوصية والأمان</h2>
+  <ul>
+    <li><b>البيانات الشخصية:</b> أرقام العملاء وأسماؤهم أمانة. في المملكة يطبَّق نظام حماية البيانات الشخصية (PDPL) الذي تشرف عليه الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا). اجمع ما تحتاجه فقط، ووضّح للعميل كيف تستخدمه، واحذف ما لا تحتاجه.</li>
+    <li><b>أدوات الذكاء الاصطناعي:</b> لا تلصق بيانات عملاء حساسة في أدوات عامة دون معرفة سياسة الخصوصية لديها. أزل الأسماء والأرقام عند طلب التحليل.</li>
+    <li><b>سياسات واتساب:</b> التزم بموافقة العميل قبل الرسائل التي تبدأها أنت، وتجنب الرسائل الجماعية، وإلا قد يُقيَّد رقمك.</li>
+    <li><b>المفاتيح وكلمات المرور:</b> لا تكتبها في الجداول أو المحادثات. احفظها في إعدادات الأداة أو مدير كلمات مرور.</li>
+    <li><b>الإنسان في الحلقة:</b> راجع ما يقوله المساعد الذكي أسبوعياً، وتدخّل بنفسك في الشكاوى والحالات الخاصة.</li>
+  </ul>
+  <p class="small muted">هذا الدليل للتثقيف العام وليس استشارة قانونية. راجع الأنظمة الرسمية أو مختصاً عند الحاجة.</p>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>10</span></div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="page cta">
+  <h2>تريد تطبيق هذه الخطوات <span class="gold">دون أن تقضي أسبوعك عليها؟</span></h2>
+  <p style="font-size:12.5pt;margin-top:4mm;color:var(--nb-secondary)">في منظومة نبراس نبني لك هذا المسار جاهزاً: موقع يعرض خدماتك، ووكيلة واتساب ذكية (نوفا) ترد على عملائك بلغتك وتسجّل طلباتهم في جدول، ومتابعة محترمة بحد أقصى رسالتين، ولوحة بسيطة تعرض أرقامك.</p>
+
+  <div class="card">
+    <b class="gold">ابدأ بخطوة بلا التزام</b>
+    <ul style="margin:2mm 0 0">
+      <li>اطلب <b>عيّنة مجانية</b> على واتساب ونريك كيف سيرد المساعد على عملائك.</li>
+      <li>أو تصفح الباقات وأسعارها المحدثة على موقعنا.</li>
+    </ul>
+  </div>
+
+  <div class="qr">
+    <figure><img src="qr-wa.svg" alt="QR واتساب نبراس"><span>واتساب الطلبات<br><span class="ltr">+966 55 995 0014</span></span></figure>
+    <figure><img src="qr-site.svg" alt="QR موقع نبراس"><span>موقع منظومة نبراس</span></figure>
+  </div>
+
+  <p style="margin-top:7mm"><a class="btn" href="https://wa.me/966559950014?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B9%D9%8A%D9%86%D8%A9%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9%20%D9%85%D9%86%20%D9%86%D8%A8%D8%B1%D8%A7%D8%B3">اطلب عيّنتك المجانية على واتساب</a></p>
+  <p class="small" style="color:var(--nb-secondary)">الموقع: <a class="ltr" href="https://nebras-web-b8jr.onrender.com/">nebras-web-b8jr.onrender.com</a></p>
+  <p class="small" style="color:var(--nb-secondary);margin-top:6mm">نحترم وقتك: لن نرسل لك رسائل لم تطلبها. اكتب "توقف" في أي وقت ولن نتواصل معك مرة أخرى.</p>
+  <p class="small" dir="ltr" style="text-align:left;color:var(--nb-secondary);opacity:.8;margin-top:6mm">Nebras Digital Ecosystem · Eastern Province, Saudi Arabia · WhatsApp +966 55 995 0014</p>
+  <div class="foot"><span><b>نبراس</b> · دليل الأتمتة في 7 خطوات</span><span>11</span></div>
+</section>
+
+</body>
+</html>

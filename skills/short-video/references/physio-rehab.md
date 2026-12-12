@@ -100,7 +100,7 @@ Examples:
   one disc gently bulges and a soft orange glow appears where it touches the nerve root;
   slow 20° orbit, 9:16, no text, no gore, no real person."
 - "Side view of a simplified human silhouette walking, a warm yellow line traces the sciatic
-  nerve from lower back down the leg with a pulsing light signal, calm teal background,
+  nerve from lower back down the leg with a pulsing light signal, calm background in the platform palette,
   smooth loop-free motion, 9:16, no text."
 - "Flat 2D infographic animation: phone held at eye level vs. tilted down, neck line changes
   colour from soft red to calm green, minimal style, 9:16, no text."
@@ -136,7 +136,7 @@ Hook options:
 | 1 | 0–3 | Silhouette, yellow signal runs down the leg | عرق النسا… مو عرق! | ألم ينزل من ظهرك لرجلك؟ | soft whoosh | primary bg |
 | 2 | 3–14 | 3D lower spine orbit (prompt 1) | العصب الوركي: أطول عصب بالجسم | هذا العصب الوركي، يبدأ من أسفل الظهر وينزل للقدم | ambient | surface |
 | 3 | 14–26 | Disc bulge + orange glow at nerve root | تهيّج جذر العصب | أحياناً يضغط غضروف أو يهيّج جذر العصب، فيصير الألم أو التنميل على طول مساره | low pulse | accent glow |
-| 4 | 26–38 | Person walking, then physio guiding gentle movement (actor, consent) | الحركة المتدرجة تساعد غالباً | الأدلة تشير إن البقاء نشيط قدر المستطاع، مع تقييم أخصائي، يساعد أغلب الحالات تتحسن | light beat | primary |
+| 4 | 26–38 | Person walking, then physio guiding gentle movement (actor, consent) | الحركة المتدرجة تساعد غالباً | الأدلة تشير إن البقاء نشيط قدر المستطاع، مع تقييم أخصائي، يساعد أغلب الحالات على التحسن | light beat | primary |
 | 5 | 38–45 | Red-flag card | راجع فوراً إذا: تنميل منطقة السرج · تغيّر التحكم بالبول · ضعف يزداد | لكن إذا عندك هذي العلامات، راجع الطوارئ فوراً | alert tone | danger |
 | 6 | 45–50 | Logo card + disclaimer | محتوى توعوي عام ولا يغني عن تقييم المختص | احفظ الفيديو وشاركه مع من يحتاجه | sting | primary + accent |
 

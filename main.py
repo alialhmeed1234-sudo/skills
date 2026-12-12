@@ -11,7 +11,7 @@ import httpx
 from fastapi import FastAPI, Request, Query, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 
 try:
     import anthropic
@@ -1145,6 +1145,74 @@ async def nova_send(body: NovaSend, request: Request):
     sent = bool(send_whatsapp_message(body.chat_id, body.message))
     log_activity("نوفا", "followup", normalize_phone(body.chat_id), "تم" if sent else "فشل")
     return {"ok": sent}
+
+
+# ================= الدليل المجاني (Lead magnet PDF) =================
+# The free guide is served from this repo's guides/ folder so Nova can send it by public URL.
+# n8n (client mode) calls /api/nova/send-guide once when a client asks for the guide; the server
+# sends the PDF with Green-API sendFileByUrl. One send per chat: repeated calls are ignored.
+GUIDES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "guides")
+GUIDE_DEFAULT = "nebras-ai-automation-guide-7-steps.pdf"
+GUIDE_FILES = {GUIDE_DEFAULT}  # whitelist: only these files are downloadable
+GUIDE_CAPTION = os.getenv(
+    "GUIDE_CAPTION",
+    "هذا دليلك المجاني: أتمتة أعمالك ومضاعفة مبيعاتك بالذكاء الاصطناعي في 7 خطوات 📘",
+).strip()
+# In-memory guard (resets on redeploy). The durable "sent once" record lives in n8n / Google Sheets.
+GUIDE_SENT: dict = {}
+
+
+@app.get("/guides/{name}")
+async def get_guide(name: str):
+    if name not in GUIDE_FILES:
+        raise HTTPException(status_code=404, detail="not_found")
+    path = os.path.join(GUIDES_DIR, name)
+    if not os.path.isfile(path):
+        raise HTTPException(status_code=404, detail="not_found")
+    return FileResponse(path, media_type="application/pdf", filename=name,
+                        headers={"Cache-Control": "public, max-age=3600"})
+
+
+def send_whatsapp_file_by_url(chat_id: str, url: str, file_name: str, caption: str = "") -> bool:
+    """Send a document to a WhatsApp chat via Green-API sendFileByUrl."""
+    if not (GREEN_ID and GREEN_TOKEN and chat_id):
+        return False
+    api = f"{GREEN_API_URL}/waInstance{GREEN_ID}/sendFileByUrl/{GREEN_TOKEN}"
+    try:
+        r = httpx.post(api, json={"chatId": chat_id, "urlFile": url, "fileName": file_name,
+                                  "caption": caption}, timeout=30)
+        if r.status_code in (200, 201):
+            return True
+        print(f"green-api sendFileByUrl failed {r.status_code}: {r.text[:200]}")
+        return False
+    except Exception as e:
+        print(f"green-api sendFileByUrl error ({type(e).__name__}): {e}")
+        return False
+
+
+class NovaGuide(BaseModel):
+    chat_id: str = Field(max_length=40)
+
+
+@app.post("/api/nova/send-guide")
+async def nova_send_guide(body: NovaGuide, request: Request):
+    # Same shared secret as /api/nova/send (n8n sends it in the X-Nova-Token header).
+    if not NOVA_SEND_TOKEN:
+        return JSONResponse({"ok": False, "error": "disabled"}, status_code=503)
+    if not hmac.compare_digest(request.headers.get("x-nova-token", ""), NOVA_SEND_TOKEN):
+        return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
+    if not re.fullmatch(r"\d{9,15}@c\.us", body.chat_id):
+        return JSONResponse({"ok": False, "error": "invalid_chat_id"}, status_code=422)
+    if MY_PHONE and normalize_phone(body.chat_id) == MY_PHONE:
+        return JSONResponse({"ok": False, "error": "owner_number"}, status_code=422)
+    if body.chat_id in GUIDE_SENT:
+        return {"ok": True, "sent": False, "already_sent": True}
+    url = f"{BASE_SITE_URL}/guides/{GUIDE_DEFAULT}"
+    sent = send_whatsapp_file_by_url(body.chat_id, url, GUIDE_DEFAULT, GUIDE_CAPTION)
+    if sent:
+        GUIDE_SENT[body.chat_id] = int(time.time())
+    log_activity("نوفا", "lead-magnet", normalize_phone(body.chat_id), "تم" if sent else "فشل")
+    return {"ok": sent, "sent": sent, "already_sent": False, "url": url}
 
 
 @app.get("/health")

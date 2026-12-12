@@ -75,7 +75,8 @@
 ## 8. مهارات توليد الملفات (`skills/`)
 - `pdf` الفواتير وعروض الأسعار والتقارير · `xlsx` الجداول وسجلات الاشتراكات
   · `pptx` العروض التقديمية والحقائب التدريبية · `docx` العقود والأدلة.
-- مصدرها `anthropics/skills` بترخيص Apache-2.0 (انظر `skills/THIRD_PARTY_SKILLS.md`).
+- `short-video` أفكار وسيناريوهات ولوحات قصة للفيديوهات القصيرة (Reels/Shorts) يستخدمها `sadan-designer` و `majd-edtech`.
+- مصدر `pdf` و `xlsx` و `pptx` و `docx` هو `anthropics/skills` بترخيص Apache-2.0 (انظر `skills/THIRD_PARTY_SKILLS.md`).
 - تحتاج Python مع `pypdf` و `pdfplumber` و `reportlab` و `openpyxl` و `pandas` و `python-pptx` و `markitdown`، و Node لـ `docx`/`pptxgenjs`،
   و LibreOffice و poppler (`pdftoppm`) و `qpdf`. اقرأ `SKILL.md` لكل مهارة قبل استخدامها.
 - لتفعيلها تلقائياً في Claude Code: انسخ المجلد إلى `.claude/skills/` أو `~/.claude/skills/`.

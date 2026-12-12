@@ -1216,6 +1216,28 @@ async def nova_send_guide(body: NovaGuide, request: Request):
     return {"ok": sent, "sent": sent, "already_sent": False, "url": url}
 
 
+# ================= موجز نوفا الصباحي لعلي (Nova executive morning brief) =================
+# n8n's daily 07:30 Riyadh schedule calls this with the brief text. The recipient is ALWAYS the
+# owner (MY_PHONE / first ADMIN_NUMBERS entry from Render env): the request carries no number,
+# so the endpoint cannot be used to message clients and the owner's number never leaves Render.
+class NovaBrief(BaseModel):
+    message: str = Field(min_length=1, max_length=3500)
+
+
+@app.post("/api/nova/brief")
+async def nova_brief(body: NovaBrief, request: Request):
+    # Same shared secret as /api/nova/send (n8n sends it in the X-Nova-Token header).
+    if not NOVA_SEND_TOKEN:
+        return JSONResponse({"ok": False, "error": "disabled"}, status_code=503)
+    if not hmac.compare_digest(request.headers.get("x-nova-token", "").encode(), NOVA_SEND_TOKEN.encode()):
+        return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
+    if not MY_PHONE:
+        return JSONResponse({"ok": False, "error": "owner_not_configured"}, status_code=503)
+    sent = bool(send_whatsapp_message(f"{MY_PHONE}@c.us", body.message.strip()))
+    log_activity("نوفا", "morning-brief", "موجز صباحي لعلي", "تم" if sent else "فشل")
+    return {"ok": sent}
+
+
 @app.get("/health")
 async def health():
     uptime_sec = int((datetime.now(timezone.utc) - STARTED_AT).total_seconds())

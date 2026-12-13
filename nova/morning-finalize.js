@@ -1,23 +1,24 @@
-// Clean the model text for WhatsApp, add Rased's verified opportunities (verbatim, with links), remember the brief.
-const TEST_HEADER = ''; // filled only for a one-off test run
+// Compose the WhatsApp brief deterministically from the model's JSON, remember it, and prepare memory rows.
 const ctx = $('Morning: build context').first().json;
-let text = String($json.text || $json.output || '').trim()
-  .replace(/\*\*(.+?)\*\*/g, '*$1*')   // WhatsApp bold = single asterisks
-  .replace(/^#+\s*/gm, '');
-const CLOSE = 'أي من هذه المقترحات نبدأ بتوزيعه على الفريق الآن، أم لديك توجيهات أخرى لليوم؟';
-if (!text.startsWith('صباح الخير')) text = 'صباح الخير أستاذ علي، كيف نرتب أولوياتنا اليوم؟\n\n' + text;
-const lines = text.split('\n');
-let closeLine = lines.length && lines[lines.length - 1].includes('نبدأ بتوزيعه') ? lines.pop() : CLOSE;
-let body = lines.join('\n').trim();
+const raw = String($json.text || $json.output || '');
+let j = {};
+try { j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch (e) { j = {}; }
+const clean = (s, d) => String(s || d).replace(/\*\*(.+?)\*\*/g, '*$1*').trim();
+const priority = clean(j.priority, 'لا توجد أولوية مسجلة بعد؛ أخبرني بأهم هدف لهذا الأسبوع لأسجله.');
+const physio = clean(j.physio, 'خصّص 20 دقيقة اليوم لمراجعة أبرز ما يعيق كفاءة الجلسات، وأجهز لك قالباً بسيطاً لجمعه (ريان).');
+const nebras = clean(j.nebras, 'نجهز اليوم منشوراً واحداً يعرّف بخدمات نبراس للعيادات ومراكز التأهيل (سدن) وترسله لعملائك الحاليين بموافقتك.');
+let msg = `☀ *موجز واقتراحات مديرة أعمالك اليوم*\n${ctx.dateLine}\n\n📌 *أهم أولوية معلّقة:*\n${priority}\n\n${ctx.orders}\n\n1️⃣ 🩺 *قسم العلاج الطبيعي:*\n${physio}\n\n2️⃣ 🚀 *منصة نبراس:*\n${nebras}`;
 if (ctx.rasedDay) {
-  body += !ctx.radarOk
-    ? '\n\n📡 *رادار الفرص:* تقرير راصد لهذا الأسبوع لم يصل بعد.'
-    : ctx.opps.length
-      ? '\n\n📡 *رادار الفرص من راصد (هذا الأسبوع)*\n' + ctx.opps.join('\n')
-      : '\n\n📡 *رادار الفرص:* لا فرص جديدة مؤكدة هذا الأسبوع.';
+  msg += !ctx.radarOk ? '\n\n📡 *رادار الفرص:* تقرير راصد لهذا الأسبوع لم يصل بعد.'
+    : ctx.opps.length ? '\n\n📡 *رادار الفرص من راصد (هذا الأسبوع)*\n' + ctx.opps.join('\n')
+    : '\n\n📡 *رادار الفرص:* لا فرص جديدة مؤكدة هذا الأسبوع.';
 }
-const message = (TEST_HEADER + body + '\n\n' + closeLine).slice(0, 3400);
-// Remember today's brief so "Nova Executive" knows what "الاقتراح 2" means when Ali replies (production runs only).
-const sd = $getWorkflowStaticData('global');
-sd.lastBrief = { ts: Date.now(), date: ctx.isoDay, text: message };
-return [{ json: { message } }];
+msg += '\n\nأي اقتراح نبدأ بتنفيذه الآن (1 أم 2)؟';
+const message = msg.slice(0, 3400);
+// So Nova Executive understands "1" / "2" when Ali replies (production runs only)
+$getWorkflowStaticData('global').lastBrief = { ts: Date.now(), date: ctx.isoDay, text: message };
+const memRows = [
+  { date: ctx.isoDay, type: 'suggestion', track: 'physio', title: clean(j.physio_title, 'اقتراح القسم'), details: physio.slice(0, 300), status: 'proposed', source: 'nova-morning' },
+  { date: ctx.isoDay, type: 'suggestion', track: 'nebras', title: clean(j.nebras_title, 'اقتراح نبراس'), details: nebras.slice(0, 300), status: 'proposed', source: 'nova-morning' },
+];
+return [{ json: { message, memRows } }];

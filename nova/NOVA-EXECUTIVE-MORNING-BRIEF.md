@@ -5,17 +5,24 @@
 ## المسار في n8n
 ```
 Morning: 07:30 Riyadh (Schedule, cron 30 7 * * *, منطقة الوقت Asia/Riyadh)
-  → Morning: read Rased radar           (GET raw.githubusercontent.com/.../main/reports/radar/latest.json)
-  → Morning: build context              (nova/morning-build-context.js)
-  → Nova Morning Brief                  (Basic LLM Chain + Gemini، بلا أدوات)
-  → Morning: finalize                   (nova/morning-finalize.js)
-  → Morning: send to Ali                (POST /api/nova/brief + X-Nova-Token)
+  → Morning: read Rased radar      (GET reports/radar/latest.json)
+  → Morning: read exec memory      (Sheets: Nova_Executive_Memory)
+  → Morning: read orders           (Sheets: Nova_Followups، أعداد فقط)
+  → Morning: build context         (nova/morning-build-context.js)
+  → Nova Morning Brief             (Basic LLM Chain + Gemini، يعيد JSON)
+  → Morning: finalize              (nova/morning-finalize.js، يبني الرسالة)
+  → Morning: send to Ali           (POST /api/nova/brief + بيانات اعتماد Nova Send Token)
+  → Morning: memory rows → Morning: log suggestions (يسجل اقتراحي اليوم في الذاكرة)
 ```
-- المحاور تتبدل يومياً (قائمتان: القسم ونبراس) والنموذج يكتب 3 اقتراحات بلا أرقام أو أخبار مخترعة.
-- `finalize` يحفظ آخر موجز في static data للمسار، و`Nova Mode Router` يضيفه لتعليمات Nova Executive
-  خلال 20 ساعة، فإذا ردّ علي "ابدأ بالثاني" تعرف نوفا المقصود.
-- بداية `EXEC_PROMPT` استبدلت بـ `nova/exec-prompt-head.txt` (مديرة مكتب استباقية + حدود القسم الصارمة)،
-  وبقيت قائمة الفريق والمنصات والقواعد كما هي.
+- الرسالة: "☀ موجز واقتراحات مديرة أعمالك اليوم" ثم: أهم أولوية معلّقة من الذاكرة، حالة الطلبات (أعداد)،
+  1) اقتراح للقسم، 2) اقتراح لنبراس، ثم "أي اقتراح نبدأ بتنفيذه الآن (1 أم 2)؟". يوم الأحد يضاف رادار راصد.
+- `finalize` يحفظ آخر موجز في static data، و`Nova Mode Router` يضيفه لتعليمات Nova Executive خلال 20 ساعة.
+- بداية `EXEC_PROMPT` = `nova/exec-prompt-head.txt`: قسم "💡 اقتراحي الاستباقي لك" إلزامي في كل رد،
+  3 خيارات مع توصية عند التردد، الربط بين القسم ونبراس، واستخدام الذاكرة التنفيذية.
+
+## الذاكرة التنفيذية `Nova_Executive_Memory`
+- الأعمدة: `date, type (goal|project|suggestion|decision), track (physio|nebras|both), title, details, status, source`.
+- أداتا Nova Executive: `Exec memory: read` و`Exec memory: add`. لا بيانات مرضى ولا أرقام هواتف.
 
 ## رادار الفرص من راصد (أسبوعي، الأحد)
 - المصدر: `reports/radar/latest.json` على `main` (تعريفه في `skills/opportunity-radar/SKILL.md` القسم 4، PR #18).

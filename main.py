@@ -1332,7 +1332,12 @@ async def webhook(request: Request):
 
     STATE["messages_processed"] += 1
 
-    if is_owner_chat(sender_phone, chat_id):
+    # Ali typing to someone else from his own phone: never answer in that chat.
+    # Owner mode is allowed only inside Ali's own chat.
+    if webhook_type == "outgoingMessageReceived" and normalize_phone(chat_id) != MY_PHONE:
+        return JSONResponse({"status": "ignored", "reason": "outgoing_to_other_chat"}, status_code=200)
+
+    if MY_PHONE and normalize_phone(chat_id) == MY_PHONE:
         if webhook_type == "outgoingMessageReceived" and not clean_is_direct_owner_command(text):
             return JSONResponse({"status": "ignored", "reason": "outgoing_non_command"}, status_code=200)
         clean_cmd = re.sub(r"^(?:نوفا)\s*[:：\-،]?\s*", "", text).strip()
@@ -1356,7 +1361,8 @@ async def webhook(request: Request):
             # (family/friends) so stay silent instead of the fallback offer.
             return JSONResponse({"status": "ignored", "reason": "n8n_ignored"}, status_code=200)
         else:
-            reply_text = "" if N8N_HANDLES_CLIENT_REPLY else handle_client_message(chat_id, text)
+            # n8n unreachable: stay silent, never send a canned offer to an unverified number.
+            return JSONResponse({"status": "ignored", "reason": "n8n_unavailable"}, status_code=200)
 
     if reply_text:
         send_whatsapp_message(chat_id, reply_text)

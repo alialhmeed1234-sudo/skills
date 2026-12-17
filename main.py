@@ -559,7 +559,7 @@ def parse_receipt_command(text: str):
 
 
 # ================= تمرير الرسائل واستلام رد نوفا من n8n =================
-def ask_n8n_nova(chat_id: str, sender_phone: str, text: str, role: str, message_id: str = "") -> str | None:
+def ask_n8n_nova(chat_id: str, sender_phone: str, text: str, role: str, message_id: str = "", instance: str = "") -> str | None:
     """Ask Nova in n8n.
 
     Returns the reply text, "" when n8n answered but chose not to reply
@@ -576,6 +576,7 @@ def ask_n8n_nova(chat_id: str, sender_phone: str, text: str, role: str, message_
         "message": text,
         "chatInput": text,
         "message_id": message_id,
+        "instance": instance,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     try:
@@ -1351,7 +1352,8 @@ async def webhook(request: Request):
     else:
         if webhook_type == "outgoingMessageReceived":
             return JSONResponse({"status": "ignored", "reason": "outgoing_client"}, status_code=200)
-        n8n_reply = ask_n8n_nova(chat_id, sender_phone, text, role="client", message_id=id_msg)
+        n8n_reply = ask_n8n_nova(chat_id, sender_phone, text, role="client", message_id=id_msg,
+                                 instance=str((payload.get("instanceData") or {}).get("wid") or ""))
         if n8n_reply:
             STATE["client_replies"] += 1
             log_activity("نوفا", "n8n-client", text, "تم")

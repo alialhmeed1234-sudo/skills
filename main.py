@@ -1196,7 +1196,9 @@ class NovaGuide(BaseModel):
 
 
 @app.post("/api/nova/send-guide")
-async def nova_send_guide(body: NovaGuide, request: Request):
+def nova_send_guide(body: NovaGuide, request: Request):
+    # Plain def (runs in a worker thread): Green-API may download the PDF from this same server
+    # before it answers, so a blocking call on the event loop would stall that download.
     # Same shared secret as /api/nova/send (n8n sends it in the X-Nova-Token header).
     if not NOVA_SEND_TOKEN:
         return JSONResponse({"ok": False, "error": "disabled"}, status_code=503)

@@ -1288,6 +1288,25 @@ async def payment_receipt_webhook(request: Request):
     return JSONResponse({"ok": ok, "message": msg}, status_code=200 if ok else 400)
 
 
+# أوامر ذاكرة نبراس تُحوَّل لخدمة مستقلة؛ بدون MEMORY_URL لا يتغيّر شيء
+MEMORY_URL = os.getenv("MEMORY_URL", "").rstrip("/")
+MEMORY_SECRET = os.getenv("MEMORY_WEBHOOK_SECRET", "")
+
+
+def forward_to_memory(payload: dict, text: str) -> bool:
+    words = text.split(maxsplit=1)
+    head = re.sub(r"[\u064B-\u065F\u0640:]", "", words[0]).replace("أ", "ا").replace("ة", "ه")
+    if not MEMORY_URL or head not in ("احفظ", "دور", "ابحث", "ذاكره"):
+        return False
+    try:
+        r = httpx.post(f"{MEMORY_URL}/webhook/whatsapp", json=payload,
+                       headers={"X-Webhook-Secret": MEMORY_SECRET}, timeout=20)
+        return r.status_code == 200 and r.json().get("handled") is True
+    except Exception as e:
+        print(f"memory forward error ({type(e).__name__})")
+        return False
+
+
 @app.post("/webhook")
 async def webhook(request: Request):
     cleanup_temp_state()
@@ -1332,6 +1351,9 @@ async def webhook(request: Request):
         return JSONResponse({"status": "ignored", "reason": "bot_echo"}, status_code=200)
 
     STATE["messages_processed"] += 1
+
+    if webhook_type == "incomingMessageReceived" and forward_to_memory(payload, text):
+        return JSONResponse({"status": "ok", "route": "memory"}, status_code=200)
 
     # Ali typing to someone else from his own phone: never answer in that chat.
     # Owner mode is allowed only inside Ali's own chat.
